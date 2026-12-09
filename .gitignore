@@ -1,0 +1,18 @@
+# Secrets
+.env
+**/.env
+*.jks
+*.keystore
+
+# Flutter/Dart
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/build/
+frontend/.packages
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
