@@ -1,4 +1,4 @@
-# LetNote — Professional Monorepo
+# LetNote
 
 This package preserves the uploaded Flutter application under `frontend/` and adds a planned Spring Boot backend scaffold, architecture documentation, operational guides, and feature/run guides.
 
