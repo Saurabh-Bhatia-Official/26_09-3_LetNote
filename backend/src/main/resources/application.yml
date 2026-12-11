@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: letnote-api
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/letnote_dev
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    secret:  ${LETNOTE_JWT_SECRET}
+    expiration-seconds: 900
