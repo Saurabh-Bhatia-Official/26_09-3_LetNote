@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/letnote_dev
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD}
+    username: postgres
+    password: "@Charlie25"
 
   jpa:
     hibernate:
@@ -20,5 +20,5 @@ server:
 
 app:
   jwt:
-    secret:  ${LETNOTE_JWT_SECRET}
+    secret:  ${LETNOTE_JWT_SECRET:MDEyMzQ1NjC40WFiY2R1ZjAxMjMONTY30D1hYmNkZWY=}
     expiration-seconds: 900
