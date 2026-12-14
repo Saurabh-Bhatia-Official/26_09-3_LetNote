@@ -18,9 +18,14 @@ public class FolderService {
     private static final int MAX_DEPTH = 10;
 
     private final FolderRepository folderRepository;
+    private final AuditService auditService;
 
-    public FolderService(FolderRepository folderRepository) {
+    public FolderService(
+        FolderRepository folderRepository,
+        AuditService auditService
+    ) {
         this.folderRepository = folderRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -40,7 +45,16 @@ public class FolderService {
             request.sortOrder()
         );
 
-        return FolderResponse.from(folderRepository.save(folder));
+        Folder savedFolder = folderRepository.save(folder);
+
+        auditService.record(
+            userId,
+            "FOLDER_CREATED",
+            "FOLDER",
+            savedFolder.getId()
+        );
+
+        return FolderResponse.from(savedFolder);
     }
 
     @Transactional(readOnly = true)
@@ -79,13 +93,29 @@ public class FolderService {
             request.sortOrder()
         );
 
-        return FolderResponse.from(folderRepository.save(folder));
+        Folder savedFolder = folderRepository.save(folder);
+
+        auditService.record(
+            userId,
+            "FOLDER_UPDATED",
+            "FOLDER",
+            savedFolder.getId()
+        );
+
+        return FolderResponse.from(savedFolder);
     }
 
     @Transactional
     public void delete(UUID userId, UUID folderId) {
         Folder folder = findOwnedFolder(userId, folderId);
         folderRepository.delete(folder);
+
+        auditService.record(
+            userId,
+            "FOLDER_DELETED",
+            "FOLDER",
+            folderId
+        );
     }
 
     private Folder findOwnedFolder(UUID userId, UUID folderId) {

@@ -2,17 +2,16 @@ package com.letnote.dto.auth;
 
 import com.letnote.model.User;
 import java.time.Instant;
-import java.util.UUID;
 
 public record UserResponse(
-    UUID id,
+    Long id,
     String email,
     String displayName,
     Instant createdAt
 ) {
     public static UserResponse from(User user) {
         return new UserResponse(
-            user.getId(),
+            user.getPublicId(),
             user.getEmail(),
             user.getDisplayName(),
             user.getCreatedAt()

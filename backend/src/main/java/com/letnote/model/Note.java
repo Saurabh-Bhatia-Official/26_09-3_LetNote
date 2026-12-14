@@ -9,7 +9,6 @@ import java.util.UUID;
 public class Note {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "user_id", nullable = false)
@@ -49,7 +48,8 @@ public class Note {
     @Column(name = "entity_version", nullable = false)
     private long version;
 
-    protected Note() {}
+    protected Note() {
+    }
 
     public Note(
         UUID userId,
@@ -61,6 +61,31 @@ public class Note {
         boolean favorite,
         boolean archived
     ) {
+        this(
+            UUID.randomUUID(),
+            userId,
+            folderId,
+            title,
+            body,
+            noteType,
+            pinned,
+            favorite,
+            archived
+        );
+    }
+
+    public Note(
+        UUID id,
+        UUID userId,
+        UUID folderId,
+        String title,
+        String body,
+        String noteType,
+        boolean pinned,
+        boolean favorite,
+        boolean archived
+    ) {
+        this.id = id;
         this.userId = userId;
         this.folderId = folderId;
         this.title = title;
@@ -105,17 +130,55 @@ public class Note {
         this.deletedAt = Instant.now();
     }
 
-    public UUID getId() { return id; }
-    public UUID getUserId() { return userId; }
-    public UUID getFolderId() { return folderId; }
-    public String getTitle() { return title; }
-    public String getBody() { return body; }
-    public String getNoteType() { return noteType; }
-    public boolean isPinned() { return pinned; }
-    public boolean isFavorite() { return favorite; }
-    public boolean isArchived() { return archived; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public Instant getDeletedAt() { return deletedAt; }
-    public long getVersion() { return version; }
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public UUID getFolderId() {
+        return folderId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public String getNoteType() {
+        return noteType;
+    }
+
+    public boolean isPinned() {
+        return pinned;
+    }
+
+    public boolean isFavorite() {
+        return favorite;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public long getVersion() {
+        return version;
+    }
 }

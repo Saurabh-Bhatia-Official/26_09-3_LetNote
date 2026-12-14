@@ -11,6 +11,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "public_id", nullable = false, insertable = false, updatable = false)
+    private Long publicId;
+
     @Column(nullable = false, unique = true, length = 320)
     private String email;
 
@@ -56,6 +59,10 @@ public class User {
 
     public UUID getId() {
         return id;
+    }
+
+    public Long getPublicId() {
+        return publicId;
     }
 
     public String getEmail() {

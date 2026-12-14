@@ -27,37 +27,64 @@ public class NoteController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NoteResponse create(
-        @AuthenticationPrincipal UUID userId,
-        @Valid @RequestBody CreateNoteRequest request
+            @AuthenticationPrincipal UUID userId,
+            @Valid @RequestBody CreateNoteRequest request
     ) {
         return noteService.create(userId, request);
     }
 
     @GetMapping
     public Page<NoteResponse> getAll(
-        @AuthenticationPrincipal UUID userId,
-        @PageableDefault(
-            size = 20,
-            sort = "updatedAt",
-            direction = Sort.Direction.DESC
-        ) Pageable pageable
+            @AuthenticationPrincipal UUID userId,
+            @PageableDefault(
+                    size = 20,
+                    sort = "updatedAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
     ) {
         return noteService.getAll(userId, pageable);
     }
 
+    @GetMapping("/search")
+    public Page<NoteResponse> search(
+            @AuthenticationPrincipal UUID userId,
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "noteType", required = false) String noteType,
+            @RequestParam(name = "folderId", required = false) UUID folderId,
+            @RequestParam(name = "pinned", required = false) Boolean pinned,
+            @RequestParam(name = "favorite", required = false) Boolean favorite,
+            @RequestParam(name = "archived", required = false) Boolean archived,
+            @PageableDefault(
+                    size = 20,
+                    sort = "updatedAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return noteService.search(
+                userId,
+                q,
+                noteType,
+                folderId,
+                pinned,
+                favorite,
+                archived,
+                pageable
+        );
+    }
+
     @GetMapping("/{noteId}")
     public NoteResponse getOne(
-        @AuthenticationPrincipal UUID userId,
-        @PathVariable("noteId") UUID noteId
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable("noteId") UUID noteId
     ) {
         return noteService.getOne(userId, noteId);
     }
 
     @PutMapping("/{noteId}")
     public NoteResponse update(
-        @AuthenticationPrincipal UUID userId,
-        @PathVariable("noteId") UUID noteId,
-        @Valid @RequestBody UpdateNoteRequest request
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable("noteId") UUID noteId,
+            @Valid @RequestBody UpdateNoteRequest request
     ) {
         return noteService.update(userId, noteId, request);
     }
@@ -65,9 +92,25 @@ public class NoteController {
     @DeleteMapping("/{noteId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
-        @AuthenticationPrincipal UUID userId,
-        @PathVariable("noteId") UUID noteId
+            @AuthenticationPrincipal UUID userId,
+            @PathVariable("noteId") UUID noteId
     ) {
         noteService.delete(userId, noteId);
     }
+    @GetMapping("/{noteId}/versions")
+public java.util.List<com.letnote.dto.note.NoteVersionResponse> getVersions(
+    @AuthenticationPrincipal UUID userId,
+    @PathVariable("noteId") UUID noteId
+) {
+    return noteService.getVersions(userId, noteId);
+}
+
+@PostMapping("/{noteId}/versions/{versionId}/restore")
+public NoteResponse restoreVersion(
+    @AuthenticationPrincipal UUID userId,
+    @PathVariable("noteId") UUID noteId,
+    @PathVariable("versionId") UUID versionId
+) {
+    return noteService.restoreVersion(userId, noteId, versionId);
+}
 }

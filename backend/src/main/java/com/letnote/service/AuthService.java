@@ -7,6 +7,7 @@ import com.letnote.dto.auth.RegisterRequest;
 import com.letnote.dto.auth.UserResponse;
 import com.letnote.model.User;
 import com.letnote.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,15 +21,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EntityManager entityManager;
 
     public AuthService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
-        JwtService jwtService
+        JwtService jwtService,
+        EntityManager entityManager
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -50,7 +54,8 @@ public class AuthService {
             request.displayName().trim()
         );
 
-        User savedUser = userRepository.save(user);
+        User savedUser = userRepository.saveAndFlush(user);
+        entityManager.refresh(savedUser);
 
         // Registration par token nahi, sirf user details return hongi.
         return UserResponse.from(savedUser);
