@@ -60,4 +60,12 @@ class SecurityRepositoryImpl implements SecurityRepository {
       value: minutes.toString(),
     );
   }
+
+  @override
+  Future<String?> getPlanTier() =>
+      secureStorage.read(key: AppConstants.keyPlanTier);
+
+  @override
+  Future<void> setPlanTier(String tier) =>
+      secureStorage.write(key: AppConstants.keyPlanTier, value: tier);
 }

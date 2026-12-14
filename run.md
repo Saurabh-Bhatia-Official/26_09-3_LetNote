@@ -1,50 +1,29 @@
-# LetNote - Local run guide
+# Run LetNote
 
-## Requirements
-
-- Flutter SDK compatible with Dart 3.12.2 or newer
-- Chrome (for web) or Windows desktop tooling
-- Internet access for the first package download only
-
-## First-time setup for Chrome
-
-Open PowerShell in `frontend/` and run:
-
+## Flutter client
 ```powershell
-flutter clean
+cd frontend
 flutter pub get
-dart run sqflite_common_ffi_web:setup
+dart format lib test
 flutter analyze
 flutter test
-flutter run -d chrome
+flutter run -d chrome --web-port=8085 --dart-define=LETNOTE_API_BASE_URL=http://localhost:8086
 ```
+For native run, replace `-d chrome` with the connected target device. The application uses local SQLite and does not require the API for local notes.
 
-The `sqflite_common_ffi_web:setup` command is a one-time web asset setup. It creates
-`web/sqlite3.wasm` and `web/sqflite_sw.js`, which are required for SQLite in Chrome.
-Do not delete those generated files after setup.
-
-## Windows desktop
-
+## Spring Boot API
+Requires Java 21 (Maven Wrapper is included in `backend/`):
 ```powershell
-flutter clean
-flutter pub get
-flutter analyze
-flutter test
-flutter run -d windows
+cd backend
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
 ```
+On Linux/macOS, use `./mvnw test` and `./mvnw spring-boot:run`.
+API health endpoint: `http://localhost:8086/actuator/health`.
 
-If Windows reports that symbolic links are disabled, enable Windows Developer Mode
-once in Windows Settings, then reopen the terminal.
-
-## Local data
-
-- Android/iOS/Windows/macOS/Linux: SQLite database in the app's application documents.
-- Chrome: SQLite WebAssembly database persisted by the web adapter in browser storage
-  (IndexedDB).
-- The app does not require PostgreSQL, a remote server, or an internet connection
-  after dependencies and web runtime assets are available.
-
-## Notes
-
-The web SQLite adapter is experimental upstream. Browser storage can be cleared by
-the browser's site-data controls; export a backup before clearing browser data.
+For PostgreSQL/Docker, set `POSTGRES_PASSWORD`, `LETNOTE_JWT_SECRET` (at least 32 random bytes) and `LETNOTE_CORS_ORIGINS`, then:
+```powershell
+cd backend
+docker compose up --build -d
+```
+See `backend/README.md` and `START_HERE.md` for details.

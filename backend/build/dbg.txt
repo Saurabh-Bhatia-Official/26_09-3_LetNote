@@ -1,0 +1,8 @@
+﻿java.exe : Error: Could not find or load main class .tests=com.letnote.SyncEngineTests
+At line:1 char:172
++ ... xt).Trim(); & java -Dletnote.tests=com.letnote.SyncEngineTests -cp $c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error: Could no...SyncEngineTests:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Caused by: java.lang.ClassNotFoundException: /tests=com/letnote/SyncEngineTests

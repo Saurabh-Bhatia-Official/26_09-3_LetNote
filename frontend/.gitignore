@@ -34,7 +34,6 @@ migrate_working_dir/
 /coverage/
 
 # Web related
-lib/generated_plugin_registrant.dart
 
 # Symbolication related
 app.*.symbols
@@ -89,3 +88,5 @@ app.*.map.json
 *.key
 .env*
 !*.env.example
+# Widget Preview related
+.widget_preview/

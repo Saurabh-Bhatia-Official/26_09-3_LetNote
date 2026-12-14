@@ -4,6 +4,7 @@ class Note {
   final String id;
   final String? userId;
   final String? folderId;
+  final String? workspaceId;
   final String title;
   final String bodyDelta; // Rich text markdown or JSON delta
   final NoteType noteType;
@@ -25,6 +26,7 @@ class Note {
     required this.id,
     this.userId,
     this.folderId,
+    this.workspaceId,
     required this.title,
     required this.bodyDelta,
     this.noteType = NoteType.standard,
@@ -49,6 +51,7 @@ class Note {
     String? id,
     String? userId,
     String? folderId,
+    String? workspaceId,
     String? title,
     String? bodyDelta,
     NoteType? noteType,
@@ -67,11 +70,15 @@ class Note {
     List<String>? tagIds,
     bool setDeletedAtNull = false,
     bool setFolderIdNull = false,
+    bool setWorkspaceIdNull = false,
   }) {
     return Note(
       id: id ?? this.id,
       userId: userId ?? this.userId,
       folderId: setFolderIdNull ? null : (folderId ?? this.folderId),
+      workspaceId: setWorkspaceIdNull
+          ? null
+          : (workspaceId ?? this.workspaceId),
       title: title ?? this.title,
       bodyDelta: bodyDelta ?? this.bodyDelta,
       noteType: noteType ?? this.noteType,

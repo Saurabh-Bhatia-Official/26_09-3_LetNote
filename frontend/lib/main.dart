@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,18 +15,25 @@ void main() async {
   // Initialize SQLite for the current platform.
   await initializeDatabaseFactory();
 
-  runApp(
-    const ProviderScope(
-      child: LetNoteApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: LetNoteApp()));
 }
 
-class LetNoteApp extends ConsumerWidget {
+class LetNoteApp extends ConsumerStatefulWidget {
   const LetNoteApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LetNoteApp> createState() => _LetNoteAppState();
+}
+
+class _LetNoteAppState extends ConsumerState<LetNoteApp> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(ref.read(themeProvider.notifier).loadPreferences());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final themeState = ref.watch(themeProvider);
 
     return MaterialApp(
@@ -36,6 +44,12 @@ class LetNoteApp extends ConsumerWidget {
       themeMode: themeState.themeMode,
       themeAnimationDuration: const Duration(milliseconds: 420),
       themeAnimationCurve: Curves.easeInOutCubic,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(themeState.fontScale)),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const AuthGate(),
     );
   }

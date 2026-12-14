@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: letnote
+      POSTGRES_USER: letnote
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a strong value before deployment}
+    volumes:
+      - letnote_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letnote -d letnote"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      SERVER_PORT: 8086
+      SPRING_PROFILES_ACTIVE: postgres
+      DATABASE_URL: jdbc:postgresql://postgres:5432/letnote
+      DATABASE_USERNAME: letnote
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a strong value before deployment}
+      LETNOTE_JWT_SECRET: ${LETNOTE_JWT_SECRET:?Set LETNOTE_JWT_SECRET to a random secret of at least 32 bytes}
+      LETNOTE_CORS_ORIGINS: ${LETNOTE_CORS_ORIGINS:?Set LETNOTE_CORS_ORIGINS to the deployed frontend origin}
+    ports:
+      - "8086:8086"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  letnote_pgdata:

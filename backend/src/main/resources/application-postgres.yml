@@ -1,0 +1,16 @@
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/letnote}
+    username: ${DATABASE_USERNAME:letnote}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+letnote:
+  jwt:
+    secret: ${LETNOTE_JWT_SECRET}
+    ttl-ms: ${JWT_TTL_MS:86400000}

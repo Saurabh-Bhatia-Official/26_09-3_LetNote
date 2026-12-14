@@ -1,34 +1,31 @@
-# Start LetNote Offline Edition
+# Start Here — LetNote
 
-This is the local SQLite-only version. The top-level `backend/` folder is intentionally retained as an empty placeholder. There is no server URL, API login, PostgreSQL setup, or cloud synchronization.
+## Frontend (offline-first)
+1. Install Flutter/Dart versions compatible with `frontend/pubspec.yaml` (Dart `^3.12.2`).
+2. Open a terminal in `frontend/`.
+3. Run `flutter pub get`.
+4. Run `flutter analyze` and `flutter test`.
+5. Start with `flutter run -d chrome --web-port=8085` or your target device.
+6. On first launch, create a local account. Local sign-in does not require the API.
 
-## Run
+## Optional Spring API
+Requires Java 21 and Maven 3.9+.
+```bash
+cd backend
+mvn test
+mvn spring-boot:run
+```
+The local API uses a persistent H2 file database and listens on port 8086. PostgreSQL and Docker instructions are in `backend/README.md`.
 
-1. Open the `frontend` folder in Android Studio or VS Code.
-2. Run `flutter pub get` once to resolve the Flutter packages.
-3. Run `flutter run`.
-4. On first launch, choose **Create account** and register with a username and password.
-5. On later launches, use that username and password to log in.
+## Optional API client configuration
+The Dart transport is in `frontend/lib/core/network/letnote_api_client.dart`. Set the API URL at launch:
+```bash
+flutter run -d chrome --web-port=8085 --dart-define=LETNOTE_API_BASE_URL=http://localhost:8086
+```
+This transport is not automatically wired into local authentication or automatic bidirectional sync. Existing SQLite data stays local unless an explicit sync feature calls the API.
 
-The app itself does not need an internet connection after its Flutter dependencies are available locally.
+## SQLite data
+Native platforms store `LetNote/letnote.db` under the application documents directory. Browser builds use the web SQLite/IndexedDB adapter. Make an in-app backup before updating an existing installation. Schema version 6 uses additive table/column creation and preserves existing note records.
 
-## Database
-
-SQLite file: `LetNote/letnote.db` under the app documents directory.
-
-Attachments: `LetNote/Attachments` under the same documents directory.
-
-The schema is version 4. Existing note data is preserved while legacy server-sync queue tables are removed.
-
-## What changed
-
-- Removed Spring Boot, PostgreSQL migration scripts, server API calls and network sync.
-- Changed login to local username/password.
-- Removed runtime Google Fonts fetching; the app uses local system fonts.
-- Added an animated login/create-account experience.
-- Added responsive dashboard cards and animated note-type infographic.
-- Kept the existing local notes, folders, tags, checklist, search, trash, archive, favourites, version history and attachment features.
-
-## Important build note
-
-The package was checked for SQLite schema validity and stale API references. Flutter SDK was not available in the build environment, so `flutter analyze`, `flutter test` and platform builds could not be run here. Run those checks locally after `flutter pub get`.
+## Before production release
+Run the Flutter analyzer, all tests and release build on the target platform. Run `mvn test` for the backend. Configure a strong JWT secret, HTTPS, PostgreSQL backups and production CORS origins. The current API is a generic JSON resource store, not a complete automatic sync engine.

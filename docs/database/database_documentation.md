@@ -28,3 +28,10 @@ erDiagram
 
 ## Upgrade behaviour
 Existing schema versions are upgraded in place. Version 4 removes legacy server-sync triggers and queue tables but keeps note, folder, tag, checklist and version content. Back up the database before manually replacing or deleting it.
+
+
+## Schema version 6 additive productivity extension
+
+Version 6 adds optional metadata columns to `notes` (`workspace_id`, `parent_note_id`, `sort_order`, `cover_path`) and `productivity_tasks` (`completed_at`, `estimated_minutes`). It adds `calendar_events`, `daily_plans`, `page_blocks`, `database_properties`, `database_views`, `page_activity`, `page_favorites` and `trash_cleanup_log`, plus indexes. Existing rows are not rebuilt or rewritten.
+
+On database open, the app seeds Personal, Study and Work workspace records only when the workspace table is empty. Expired notes in Trash older than 30 days are permanently deleted with dependent SQLite rows; attachment files referenced by those expired notes are also removed where the filesystem is available.

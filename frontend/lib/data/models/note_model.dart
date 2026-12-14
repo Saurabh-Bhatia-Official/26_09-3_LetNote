@@ -6,6 +6,7 @@ class NoteModel extends Note {
     required super.id,
     super.userId,
     super.folderId,
+    super.workspaceId,
     required super.title,
     required super.bodyDelta,
     super.noteType,
@@ -24,11 +25,15 @@ class NoteModel extends Note {
     super.tagIds,
   });
 
-  factory NoteModel.fromMap(Map<String, dynamic> map, [List<String> tags = const []]) {
+  factory NoteModel.fromMap(
+    Map<String, dynamic> map, [
+    List<String> tags = const [],
+  ]) {
     return NoteModel(
       id: map['id'] as String,
       userId: map['user_id'] as String?,
       folderId: map['folder_id'] as String?,
+      workspaceId: map['workspace_id'] as String?,
       title: map['title'] as String? ?? '',
       bodyDelta: map['body_delta'] as String? ?? '',
       noteType: NoteTypeExtension.fromString(map['note_type'] as String?),
@@ -43,7 +48,9 @@ class NoteModel extends Note {
       charCount: map['char_count'] as int? ?? 0,
       createdAt: DateTime.parse(map['created_at'] as String),
       updatedAt: DateTime.parse(map['updated_at'] as String),
-      deletedAt: map['deleted_at'] != null ? DateTime.parse(map['deleted_at'] as String) : null,
+      deletedAt: map['deleted_at'] != null
+          ? DateTime.parse(map['deleted_at'] as String)
+          : null,
       tagIds: tags,
     );
   }
@@ -53,6 +60,7 @@ class NoteModel extends Note {
       'id': id,
       'user_id': userId,
       'folder_id': folderId,
+      'workspace_id': workspaceId,
       'title': title,
       'body_delta': bodyDelta,
       'note_type': noteType.name.toLowerCase(),
@@ -76,6 +84,7 @@ class NoteModel extends Note {
       id: note.id,
       userId: note.userId,
       folderId: note.folderId,
+      workspaceId: note.workspaceId,
       title: note.title,
       bodyDelta: note.bodyDelta,
       noteType: note.noteType,

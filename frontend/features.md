@@ -1,22 +1,21 @@
-# LetNote feature set — local edition
+# LetNote feature inventory
 
-## Account and privacy
-- Local profile registration and username login.
-- Salted password hashing and secure local session storage.
-- No server, cloud account, API calls, email login, password reset or biometric authentication.
+## Present in the supplied Flutter application
+- Local username/password account flow and encrypted note locking/PIN services.
+- SQLite notes, folders, tags, favorites, pinning, archive and trash.
+- Markdown-oriented editor, interactive block editor, checklist items, code fences and version snapshots.
+- Attachments metadata and local attachment storage.
+- Search provider, dashboard, recent note presentation and theme/accent selection.
+- Backup/export and restore flows.
+- Productivity tasks, habits, goals and Pomodoro focus sessions.
+- Calendar event and daily time-block persistence/UI added in schema 6 update.
+- Optional HTTP API transport wrapper.
 
-## Notes and organisation
-- Rich-text/Markdown note editing and multiple note types.
-- Folders, tags, checklists, attachments metadata and version history.
-- Pinned, favourite, archived and trashed notes.
-- Full-text search where SQLite FTS5 is available.
+## Backend added
+- Java 21 / Spring Boot REST API.
+- BCrypt account registration/login and signed JWT bearer tokens.
+- User-scoped generic resource CRUD, soft delete, revision conflict response and incremental change feed.
+- H2 local profile and PostgreSQL profile with Flyway schema migration.
+- Dockerfile and Docker Compose PostgreSQL deployment.
 
-## Dashboard and preferences
-- Responsive animated note metrics, doughnut infographic, note-type breakdown and recent notes.
-- Quick note creation and recent notes.
-- Theme, accent colour and local settings.
-
-## Storage
-- SQLite database in the app documents directory.
-- Local attachment files in the app documents directory.
-- Existing data is preserved when the database upgrades to schema version 4; legacy sync queue tables are removed.
+See the repository-level [35-feature audit](../FEATURE_AUDIT.md) for current implementation status, qualifications, and validation results. The app has working user-facing flows for several recently completed modules, including workspace filtering, planner/calendar, habits, templates, database views, Markdown transfer, PDF generation, editable table blocks, slash commands, and nested checklist indentation. The audit deliberately distinguishes qualified implementations from fully complete modules.

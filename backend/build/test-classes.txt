@@ -1,0 +1,3 @@
+com.letnote.LetNoteApiApplicationTests
+com.letnote.AuthSecurityTests
+com.letnote.SyncEngineTests

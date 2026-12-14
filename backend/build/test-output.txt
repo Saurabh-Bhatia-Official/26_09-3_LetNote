@@ -1,0 +1,182 @@
+﻿20:46:10.872 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.letnote.LetNoteApiApplicationTests]: LetNoteApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:46:11.138 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.letnote.LetNoteApiApplication for test class com.letnote.LetNoteApiApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-13T20:46:12.523+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.LetNoteApiApplicationTests   : Starting LetNoteApiApplicationTests using Java 21.0.10 with PID 25540 (started by admin in C:\Users\admin\Downloads\LetNote_Complete_Upgrade_Spring_API\LetNote_Offline_Improved\LetNote\backend)
+2026-12-13T20:46:12.527+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.LetNoteApiApplicationTests   : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T20:46:15.046+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:46:15.206+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 127 ms. Found 2 JPA repository interfaces.
+2026-12-13T20:46:16.652+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T20:46:17.219+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:letnote-test user=SA
+2026-12-13T20:46:17.223+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T20:46:17.322+05:30  INFO 25540 --- [letnote-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:letnote-test (H2 2.3)
+2026-12-13T20:46:17.391+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T20:46:17.399+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.041s)
+2026-12-13T20:46:17.420+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T20:46:17.532+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T20:46:17.555+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - initial schema"
+2026-12-13T20:46:17.618+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - sync engine"
+2026-12-13T20:46:17.706+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "PUBLIC", now at version v2 (execution time 00:00.095s)
+2026-12-13T20:46:17.920+05:30  INFO 25540 --- [letnote-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T20:46:18.066+05:30  INFO 25540 --- [letnote-api] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2026-12-13T20:46:18.138+05:30  INFO 25540 --- [letnote-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T20:46:18.691+05:30  INFO 25540 --- [letnote-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T20:46:18.806+05:30  INFO 25540 --- [letnote-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-13T20:46:23.028+05:30  INFO 25540 --- [letnote-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T20:46:23.133+05:30  INFO 25540 --- [letnote-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:24.961+05:30  INFO 25540 --- [letnote-api] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-13T20:46:27.878+05:30  WARN 25540 --- [letnote-api] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: a974a0ab-9862-4b75-9436-ba2d886d8f73
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T20:46:27.902+05:30  INFO 25540 --- [letnote-api] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T20:46:28.881+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-13T20:46:30.085+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T20:46:30.085+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T20:46:30.092+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 6 ms
+2026-12-13T20:46:30.246+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.LetNoteApiApplicationTests   : Started LetNoteApiApplicationTests in 18.789 seconds (process running for 20.659)
+2026-12-13T20:46:32.851+05:30  INFO 25540 --- [letnote-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.letnote.AuthSecurityTests]: AuthSecurityTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T20:46:32.856+05:30  INFO 25540 --- [letnote-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.letnote.LetNoteApiApplication for test class com.letnote.AuthSecurityTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-13T20:46:32.933+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.AuthSecurityTests            : Starting AuthSecurityTests using Java 21.0.10 with PID 25540 (started by admin in C:\Users\admin\Downloads\LetNote_Complete_Upgrade_Spring_API\LetNote_Offline_Improved\LetNote\backend)
+2026-12-13T20:46:32.934+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.AuthSecurityTests            : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T20:46:33.778+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:46:33.809+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 28 ms. Found 2 JPA repository interfaces.
+2026-12-13T20:46:34.039+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-13T20:46:34.043+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:letnote-auth-test user=SA
+2026-12-13T20:46:34.044+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-13T20:46:34.057+05:30  INFO 25540 --- [letnote-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:letnote-auth-test (H2 2.3)
+2026-12-13T20:46:34.077+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T20:46:34.078+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.013s)
+2026-12-13T20:46:34.081+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T20:46:34.097+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T20:46:34.107+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - initial schema"
+2026-12-13T20:46:34.126+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - sync engine"
+2026-12-13T20:46:34.201+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "PUBLIC", now at version v2 (execution time 00:00.078s)
+2026-12-13T20:46:34.248+05:30  INFO 25540 --- [letnote-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T20:46:34.260+05:30  INFO 25540 --- [letnote-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T20:46:34.296+05:30  INFO 25540 --- [letnote-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T20:46:34.299+05:30  INFO 25540 --- [letnote-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-13T20:46:34.402+05:30  INFO 25540 --- [letnote-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T20:46:34.407+05:30  INFO 25540 --- [letnote-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:34.633+05:30  WARN 25540 --- [letnote-api] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 03490389-35de-4e9a-868d-b8201b8354f4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T20:46:34.636+05:30  INFO 25540 --- [letnote-api] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T20:46:34.860+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-13T20:46:35.294+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T20:46:35.295+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T20:46:35.296+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T20:46:35.338+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.AuthSecurityTests            : Started AuthSecurityTests in 2.47 seconds (process running for 25.752)
+2026-12-13T20:46:38.672+05:30  INFO 25540 --- [letnote-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.letnote.SyncEngineTests]: SyncEngineTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T20:46:38.676+05:30  INFO 25540 --- [letnote-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.letnote.LetNoteApiApplication for test class com.letnote.SyncEngineTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-13T20:46:38.717+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.SyncEngineTests              : Starting SyncEngineTests using Java 21.0.10 with PID 25540 (started by admin in C:\Users\admin\Downloads\LetNote_Complete_Upgrade_Spring_API\LetNote_Offline_Improved\LetNote\backend)
+2026-12-13T20:46:38.717+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.SyncEngineTests              : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T20:46:39.373+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-13T20:46:39.400+05:30  INFO 25540 --- [letnote-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 24 ms. Found 2 JPA repository interfaces.
+2026-12-13T20:46:39.566+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-13T20:46:39.573+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:letnote-sync-test user=SA
+2026-12-13T20:46:39.573+05:30  INFO 25540 --- [letnote-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-13T20:46:39.576+05:30  INFO 25540 --- [letnote-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:letnote-sync-test (H2 2.3)
+2026-12-13T20:46:39.584+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "PUBLIC"."flyway_schema_history" does not exist yet
+2026-12-13T20:46:39.584+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.004s)
+2026-12-13T20:46:39.592+05:30  INFO 25540 --- [letnote-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "PUBLIC"."flyway_schema_history" ...
+2026-12-13T20:46:39.600+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "PUBLIC": << Empty Schema >>
+2026-12-13T20:46:39.610+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "1 - initial schema"
+2026-12-13T20:46:39.630+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "PUBLIC" to version "2 - sync engine"
+2026-12-13T20:46:39.684+05:30  INFO 25540 --- [letnote-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "PUBLIC", now at version v2 (execution time 00:00.056s)
+2026-12-13T20:46:39.714+05:30  INFO 25540 --- [letnote-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-13T20:46:39.725+05:30  INFO 25540 --- [letnote-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-13T20:46:39.758+05:30  INFO 25540 --- [letnote-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-13T20:46:39.762+05:30  INFO 25540 --- [letnote-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-13T20:46:39.846+05:30  INFO 25540 --- [letnote-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-13T20:46:39.848+05:30  INFO 25540 --- [letnote-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:39.972+05:30  WARN 25540 --- [letnote-api] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 77f291c4-de96-466c-9958-4f58b327d9cd
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-13T20:46:39.974+05:30  INFO 25540 --- [letnote-api] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-13T20:46:40.125+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-13T20:46:40.325+05:30  INFO 25540 --- [letnote-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T20:46:40.325+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T20:46:40.327+05:30  INFO 25540 --- [letnote-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-13T20:46:40.370+05:30  INFO 25540 --- [letnote-api] [           main] com.letnote.SyncEngineTests              : Started SyncEngineTests in 1.687 seconds (process running for 30.781)
+
+Test run finished after 33614 ms
+[         4 containers found      ]
+[         0 containers skipped    ]
+[         4 containers started    ]
+[         0 containers aborted    ]
+[         4 containers successful ]
+[         0 containers failed     ]
+[        17 tests found           ]
+[         0 tests skipped         ]
+[        17 tests started         ]
+[         0 tests aborted         ]
+[        17 tests successful      ]
+[         0 tests failed          ]
+
+2026-12-13T20:46:44.130+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:44.133+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-13T20:46:44.137+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-13T20:46:44.147+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:44.148+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-13T20:46:44.150+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-13T20:46:44.154+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-13T20:46:44.155+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-13T20:46:44.158+05:30  INFO 25540 --- [letnote-api] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.

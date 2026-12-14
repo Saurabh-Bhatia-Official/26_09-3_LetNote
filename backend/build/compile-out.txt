@@ -1,0 +1,4 @@
+﻿Compiling 15 sources against 151 jars
+Main sources compiled to C:\Users\admin\Downloads\LetNote_Complete_Upgrade_Spring_API\LetNote_Offline_Improved\LetNote\backend\build\classes
+Compiling 3 test sources
+Test sources compiled to C:\Users\admin\Downloads\LetNote_Complete_Upgrade_Spring_API\LetNote_Offline_Improved\LetNote\backend\build\test-classes
