@@ -7,17 +7,12 @@ import '../../domain/repositories/note_repository.dart';
 import '../../data/repositories/note_repository_impl.dart';
 import 'folders_provider.dart';
 
-enum SmartFilter {
-  all,
-  pinned,
-  favorites,
-  archived,
-  trash,
-}
+enum SmartFilter { all, pinned, favorites, archived, trash }
 
 class NoteFilterState {
   final SmartFilter smartFilter;
   final String? folderId;
+  final String? workspaceId;
   final String? bookGroupId;
   final String? tagId;
   final NoteType? noteType;
@@ -25,6 +20,7 @@ class NoteFilterState {
   const NoteFilterState({
     this.smartFilter = SmartFilter.all,
     this.folderId,
+    this.workspaceId,
     this.bookGroupId,
     this.tagId,
     this.noteType,
@@ -33,10 +29,12 @@ class NoteFilterState {
   NoteFilterState copyWith({
     SmartFilter? smartFilter,
     String? folderId,
+    String? workspaceId,
     String? bookGroupId,
     String? tagId,
     NoteType? noteType,
     bool clearFolder = false,
+    bool clearWorkspace = false,
     bool clearBookGroup = false,
     bool clearTag = false,
     bool clearNoteType = false,
@@ -44,6 +42,7 @@ class NoteFilterState {
     return NoteFilterState(
       smartFilter: smartFilter ?? this.smartFilter,
       folderId: clearFolder ? null : (folderId ?? this.folderId),
+      workspaceId: clearWorkspace ? null : (workspaceId ?? this.workspaceId),
       bookGroupId: clearBookGroup ? null : (bookGroupId ?? this.bookGroupId),
       tagId: clearTag ? null : (tagId ?? this.tagId),
       noteType: clearNoteType ? null : (noteType ?? this.noteType),
@@ -62,7 +61,10 @@ final noteRepositoryProvider = Provider<NoteRepository>((ref) {
   return NoteRepositoryImpl();
 });
 
-final noteFilterProvider = NotifierProvider<NoteFilterNotifier, NoteFilterState>(NoteFilterNotifier.new);
+final noteFilterProvider =
+    NotifierProvider<NoteFilterNotifier, NoteFilterState>(
+      NoteFilterNotifier.new,
+    );
 
 class ActiveNoteIdNotifier extends Notifier<String?> {
   @override
@@ -71,7 +73,9 @@ class ActiveNoteIdNotifier extends Notifier<String?> {
   void select(String? id) => state = id;
 }
 
-final activeNoteIdProvider = NotifierProvider<ActiveNoteIdNotifier, String?>(ActiveNoteIdNotifier.new);
+final activeNoteIdProvider = NotifierProvider<ActiveNoteIdNotifier, String?>(
+  ActiveNoteIdNotifier.new,
+);
 
 class NotesNotifier extends AsyncNotifier<List<Note>> {
   final _uuid = const Uuid();
@@ -85,25 +89,37 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
       final foldersRepo = ref.read(folderRepositoryProvider);
       final allFolders = await foldersRepo.getFolders();
       final childFolderIds = allFolders
-          .where((f) => f.parentFolderId == filter.bookGroupId || f.id == filter.bookGroupId)
+          .where(
+            (f) =>
+                f.parentFolderId == filter.bookGroupId ||
+                f.id == filter.bookGroupId,
+          )
           .map((f) => f.id)
           .toSet();
 
       final allNotes = await repo.getNotes(
         tagId: filter.tagId,
+        workspaceId: filter.workspaceId,
         includeArchived: filter.smartFilter == SmartFilter.archived,
+        archivedOnly: filter.smartFilter == SmartFilter.archived,
         includeTrash: filter.smartFilter == SmartFilter.trash,
         pinnedOnly: filter.smartFilter == SmartFilter.pinned,
         favoritesOnly: filter.smartFilter == SmartFilter.favorites,
         noteType: filter.noteType,
       );
-      return allNotes.where((n) => n.folderId != null && childFolderIds.contains(n.folderId)).toList();
+      return allNotes
+          .where(
+            (n) => n.folderId != null && childFolderIds.contains(n.folderId),
+          )
+          .toList();
     }
 
     return await repo.getNotes(
       folderId: filter.folderId,
+      workspaceId: filter.workspaceId,
       tagId: filter.tagId,
       includeArchived: filter.smartFilter == SmartFilter.archived,
+      archivedOnly: filter.smartFilter == SmartFilter.archived,
       includeTrash: filter.smartFilter == SmartFilter.trash,
       pinnedOnly: filter.smartFilter == SmartFilter.pinned,
       favoritesOnly: filter.smartFilter == SmartFilter.favorites,
@@ -116,20 +132,25 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
     NoteType noteType = NoteType.standard,
     String? initialTitle,
     String? initialBody,
+    String? workspaceId,
   }) async {
     final repo = ref.read(noteRepositoryProvider);
+    final filter = ref.read(noteFilterProvider);
     final now = DateTime.now();
     final body = initialBody ?? noteType.defaultTemplate;
-    final title = initialTitle ?? (noteType == NoteType.standard ? '' : noteType.name);
+    final title =
+        initialTitle ?? (noteType == NoteType.standard ? '' : noteType.name);
 
     final newNote = Note(
       id: _uuid.v4(),
       folderId: folderId,
+      workspaceId: workspaceId ?? filter.workspaceId,
       title: title,
       bodyDelta: body,
       noteType: noteType,
       wordCount: TextUtils.countWords(body),
       charCount: TextUtils.countCharacters(body),
+      tagIds: filter.tagId == null ? const [] : [filter.tagId!],
       createdAt: now,
       updatedAt: now,
     );
@@ -155,6 +176,17 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
         currentList.map((n) => n.id == updated.id ? updated : n).toList(),
       );
     }
+  }
+
+  /// Updates only the title of a note (used when renaming from the list or
+  /// from the sidebar) without rewriting the body.
+  Future<void> updateTitle(String id, String title) async {
+    final repo = ref.read(noteRepositoryProvider);
+    final current =
+        await repo.getNoteById(id) ??
+        state.value?.where((n) => n.id == id).firstOrNull;
+    if (current == null) return;
+    await updateNote(current.copyWith(title: title.trim()));
   }
 
   Future<void> softDelete(String id) async {
@@ -226,7 +258,9 @@ class NotesNotifier extends AsyncNotifier<List<Note>> {
   }
 }
 
-final notesNotifierProvider = AsyncNotifierProvider<NotesNotifier, List<Note>>(NotesNotifier.new);
+final notesNotifierProvider = AsyncNotifierProvider<NotesNotifier, List<Note>>(
+  NotesNotifier.new,
+);
 
 final activeNoteProvider = Provider<Note?>((ref) {
   final activeId = ref.watch(activeNoteIdProvider);

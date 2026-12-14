@@ -29,6 +29,9 @@ class TagRepositoryImpl implements TagRepository {
   @override
   Future<Tag> getOrCreateTag(String name, {String? colorHex}) async {
     final cleanName = name.trim().replaceAll(RegExp(r'^#'), '');
+    if (cleanName.isEmpty) {
+      throw const FormatException('Tag name cannot be empty.');
+    }
     final db = await databaseHelper.database;
 
     final existing = await db.query(
@@ -48,7 +51,19 @@ class TagRepositoryImpl implements TagRepository {
       colorHex: colorHex ?? '#10B981',
     );
     final model = TagModel.fromEntity(newTag);
-    await db.insert('tags', model.toMap());
+    try {
+      await db.insert('tags', model.toMap());
+    } on Exception {
+      // A second request may create the same tag between the lookup and insert.
+      final raced = await db.query(
+        'tags',
+        where: 'LOWER(name) = LOWER(?)',
+        whereArgs: [cleanName],
+        limit: 1,
+      );
+      if (raced.isNotEmpty) return TagModel.fromMap(raced.first);
+      rethrow;
+    }
     return newTag;
   }
 

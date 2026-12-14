@@ -10,9 +10,11 @@ class AuthGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
     return auth.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, __) => const AuthScreen(),
-      data: (session) => session == null ? const AuthScreen() : const HomeScreen(),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) => const AuthScreen(),
+      data: (session) =>
+          session == null ? const AuthScreen() : const HomeScreen(),
     );
   }
 }

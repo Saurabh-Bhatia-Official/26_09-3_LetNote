@@ -5,8 +5,11 @@ import '../../core/constants/app_constants.dart';
 abstract class NoteRepository {
   Future<List<Note>> getNotes({
     String? folderId,
+    List<String>? folderIds,
+    String? workspaceId,
     String? tagId,
     bool includeArchived = false,
+    bool archivedOnly = false,
     bool includeTrash = false,
     bool pinnedOnly = false,
     bool favoritesOnly = false,
@@ -30,6 +33,7 @@ abstract class NoteRepository {
   Future<List<Note>> searchNotesFTS(
     String query, {
     String? folderId,
+    List<String>? folderIds,
     String? tagId,
     NoteType? noteType,
     bool includeArchived = false,
@@ -42,7 +46,11 @@ abstract class NoteRepository {
   Future<void> toggleArchive(String id, bool isArchived);
 
   // Version History
-  Future<void> createVersionSnapshot(String noteId, String title, String bodyDelta);
+  Future<void> createVersionSnapshot(
+    String noteId,
+    String title,
+    String bodyDelta,
+  );
 
   Future<List<NoteVersion>> getVersionHistory(String noteId);
 

@@ -2,18 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../domain/entities/folder.dart';
+import '../../domain/entities/tag.dart';
 import '../providers/notes_provider.dart';
 import '../providers/folders_provider.dart';
 import '../providers/tags_provider.dart';
 import '../providers/theme_provider.dart';
+import '../screens/productivity/database_manager_screen.dart';
 
-enum MainViewTab {
-  notes,
-  dashboard,
-  search,
-  settings,
-  trash,
-}
+enum MainViewTab { notes, dashboard, productivity, search, settings, trash }
 
 class ActiveTabNotifier extends Notifier<MainViewTab> {
   @override
@@ -22,7 +18,9 @@ class ActiveTabNotifier extends Notifier<MainViewTab> {
   void setTab(MainViewTab tab) => state = tab;
 }
 
-final activeTabProvider = NotifierProvider<ActiveTabNotifier, MainViewTab>(ActiveTabNotifier.new);
+final activeTabProvider = NotifierProvider<ActiveTabNotifier, MainViewTab>(
+  ActiveTabNotifier.new,
+);
 
 class SidebarNavigation extends ConsumerStatefulWidget {
   final bool isCollapsed;
@@ -72,12 +70,17 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () async {
               final name = controller.text.trim();
               if (name.isNotEmpty) {
-                final group = await ref.read(foldersNotifierProvider.notifier).createBookGroup(name);
+                final group = await ref
+                    .read(foldersNotifierProvider.notifier)
+                    .createBookGroup(name);
                 setState(() => _expandedGroupIds.add(group.id));
                 if (ctx.mounted) Navigator.of(ctx).pop();
               }
@@ -89,7 +92,11 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
     );
   }
 
-  void _showNewBookDialog(BuildContext context, {String? groupId, String? groupName}) {
+  void _showNewBookDialog(
+    BuildContext context, {
+    String? groupId,
+    String? groupName,
+  }) {
     final controller = TextEditingController();
     showDialog(
       context: context,
@@ -98,7 +105,11 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
           children: [
             const Icon(Icons.menu_book_rounded, size: 22),
             const SizedBox(width: 8),
-            Text(groupId != null ? 'New Book in $groupName' : 'New Standalone Book'),
+            Text(
+              groupId != null
+                  ? 'New Book in $groupName'
+                  : 'New Standalone Book',
+            ),
           ],
         ),
         content: TextField(
@@ -107,16 +118,23 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
           decoration: InputDecoration(
             hintText: 'e.g. Daily Journal, Architecture Notes, Ideas',
             labelText: 'Book Name',
-            helperText: groupId != null ? 'Will be created inside "$groupName"' : 'Will be created in "Only Books"',
+            helperText: groupId != null
+                ? 'Will be created inside "$groupName"'
+                : 'Will be created in "Only Books"',
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () async {
               final name = controller.text.trim();
               if (name.isNotEmpty) {
-                await ref.read(foldersNotifierProvider.notifier).createBook(name, groupId: groupId);
+                await ref
+                    .read(foldersNotifierProvider.notifier)
+                    .createBook(name, groupId: groupId);
                 if (groupId != null) {
                   setState(() => _expandedGroupIds.add(groupId));
                 }
@@ -130,7 +148,11 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
     );
   }
 
-  void _showMoveBookDialog(BuildContext context, Folder book, List<Folder> allGroups) {
+  void _showMoveBookDialog(
+    BuildContext context,
+    Folder book,
+    List<Folder> allGroups,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -149,7 +171,9 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                 subtitle: const Text('No group'),
                 selected: book.parentFolderId == null,
                 onTap: () async {
-                  await ref.read(foldersNotifierProvider.notifier).moveBookToGroup(book.id, null);
+                  await ref
+                      .read(foldersNotifierProvider.notifier)
+                      .moveBookToGroup(book.id, null);
                   if (ctx.mounted) Navigator.of(ctx).pop();
                 },
               ),
@@ -157,24 +181,34 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
               if (allGroups.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(8.0),
-                  child: Text('No book groups created yet.', style: TextStyle(color: Colors.grey)),
+                  child: Text(
+                    'No book groups created yet.',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 )
               else
-                ...allGroups.map((g) => ListTile(
-                      leading: const Icon(Icons.folder_copy_rounded),
-                      title: Text(g.name),
-                      selected: book.parentFolderId == g.id,
-                      onTap: () async {
-                        await ref.read(foldersNotifierProvider.notifier).moveBookToGroup(book.id, g.id);
-                        setState(() => _expandedGroupIds.add(g.id));
-                        if (ctx.mounted) Navigator.of(ctx).pop();
-                      },
-                    )),
+                ...allGroups.map(
+                  (g) => ListTile(
+                    leading: const Icon(Icons.folder_copy_rounded),
+                    title: Text(g.name),
+                    selected: book.parentFolderId == g.id,
+                    onTap: () async {
+                      await ref
+                          .read(foldersNotifierProvider.notifier)
+                          .moveBookToGroup(book.id, g.id);
+                      setState(() => _expandedGroupIds.add(g.id));
+                      if (ctx.mounted) Navigator.of(ctx).pop();
+                    },
+                  ),
+                ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
         ],
       ),
     );
@@ -192,12 +226,17 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
           decoration: InputDecoration(labelText: '$itemType Name'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () async {
               final newName = controller.text.trim();
               if (newName.isNotEmpty) {
-                await ref.read(foldersNotifierProvider.notifier).renameFolder(item.id, newName);
+                await ref
+                    .read(foldersNotifierProvider.notifier)
+                    .renameFolder(item.id, newName);
                 if (ctx.mounted) Navigator.of(ctx).pop();
               }
             },
@@ -208,7 +247,12 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, Folder item, String itemType, {bool isGroup = false}) {
+  void _showDeleteDialog(
+    BuildContext context,
+    Folder item,
+    String itemType, {
+    bool isGroup = false,
+  }) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -219,11 +263,19 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
               : 'Are you sure you want to delete the book "${item.name}"? Notes inside it will become uncategorized.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () async {
-              await ref.read(foldersNotifierProvider.notifier).deleteFolder(item.id);
+              await ref
+                  .read(foldersNotifierProvider.notifier)
+                  .deleteFolder(item.id);
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
             child: const Text('Delete'),
@@ -242,19 +294,99 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'e.g. Work, Research, Personal'),
+          decoration: const InputDecoration(
+            hintText: 'e.g. Work, Research, Personal',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               final name = controller.text.trim();
-              if (name.isNotEmpty) {
-                ref.read(tagsNotifierProvider.notifier).addTag(name);
-                Navigator.of(ctx).pop();
+              if (name.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Enter a tag name.')),
+                );
+                return;
+              }
+              try {
+                await ref.read(tagsNotifierProvider.notifier).addTag(name);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not create tag: $error')),
+                );
               }
             },
             child: const Text('Add Tag'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Renames a tag. Used by the tag context menu in the sidebar.
+  void _showRenameTagDialog(BuildContext context, Tag tag) {
+    final controller = TextEditingController(text: tag.name);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rename Tag'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Tag Name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final name = controller.text.trim();
+              if (name.isNotEmpty) {
+                await ref
+                    .read(tagsNotifierProvider.notifier)
+                    .renameTag(tag.id, name);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Confirms and deletes a tag. Used by the tag context menu in the sidebar.
+  void _showDeleteTagDialog(BuildContext context, Tag tag) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Tag?'),
+        content: Text(
+          'Delete the tag "${tag.name}"? Notes will not be deleted, only the tag label.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              await ref.read(tagsNotifierProvider.notifier).deleteTag(tag.id);
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -378,8 +510,34 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   isSelected: activeTab == MainViewTab.dashboard,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.dashboard);
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.dashboard);
                   },
+                ),
+                _NavItem(
+                  icon: Icons.task_alt_rounded,
+                  activeIcon: Icons.task_alt_rounded,
+                  label: 'Productivity',
+                  isSelected: activeTab == MainViewTab.productivity,
+                  isCollapsed: isCollapsed,
+                  onTap: () {
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.productivity);
+                  },
+                ),
+                _NavItem(
+                  icon: Icons.table_chart_outlined,
+                  activeIcon: Icons.table_chart_rounded,
+                  label: 'Personal database',
+                  isSelected: false,
+                  isCollapsed: isCollapsed,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DatabaseManagerScreen(),
+                    ),
+                  ),
                 ),
                 _NavItem(
                   icon: Icons.search_rounded,
@@ -387,14 +545,60 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   isSelected: activeTab == MainViewTab.search,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.search);
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.search);
                   },
                 ),
                 const SizedBox(height: 12),
 
                 if (!isCollapsed)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      'WORKSPACES',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.hintColor,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ),
+                ...[
+                  ('Personal', 'workspace-personal', Icons.person_outline),
+                  ('Study', 'workspace-study', Icons.school_outlined),
+                  ('Work', 'workspace-work', Icons.work_outline),
+                ].map(
+                  (workspace) => _NavItem(
+                    icon: workspace.$3,
+                    label: workspace.$1,
+                    isSelected:
+                        activeTab == MainViewTab.notes &&
+                        filterState.workspaceId == workspace.$2,
+                    isCollapsed: isCollapsed,
+                    onTap: () {
+                      ref
+                          .read(noteFilterProvider.notifier)
+                          .setFilter(
+                            NoteFilterState(workspaceId: workspace.$2),
+                          );
+                      ref
+                          .read(activeTabProvider.notifier)
+                          .setTab(MainViewTab.notes);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                if (!isCollapsed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Text(
                       'SMART VIEWS',
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -408,15 +612,20 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                 _NavItem(
                   icon: Icons.notes_rounded,
                   label: 'All Notes',
-                  isSelected: activeTab == MainViewTab.notes &&
+                  isSelected:
+                      activeTab == MainViewTab.notes &&
                       filterState.smartFilter == SmartFilter.all &&
                       filterState.folderId == null &&
                       filterState.bookGroupId == null &&
                       filterState.tagId == null,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                    ref.read(noteFilterProvider.notifier).setFilter(
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.notes);
+                    ref
+                        .read(noteFilterProvider.notifier)
+                        .setFilter(
                           const NoteFilterState(smartFilter: SmartFilter.all),
                         );
                   },
@@ -425,12 +634,20 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   icon: Icons.push_pin_outlined,
                   activeIcon: Icons.push_pin_rounded,
                   label: 'Pinned',
-                  isSelected: activeTab == MainViewTab.notes && filterState.smartFilter == SmartFilter.pinned,
+                  isSelected:
+                      activeTab == MainViewTab.notes &&
+                      filterState.smartFilter == SmartFilter.pinned,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                    ref.read(noteFilterProvider.notifier).setFilter(
-                          const NoteFilterState(smartFilter: SmartFilter.pinned),
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.notes);
+                    ref
+                        .read(noteFilterProvider.notifier)
+                        .setFilter(
+                          const NoteFilterState(
+                            smartFilter: SmartFilter.pinned,
+                          ),
                         );
                   },
                 ),
@@ -438,12 +655,20 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   icon: Icons.star_outline_rounded,
                   activeIcon: Icons.star_rounded,
                   label: 'Favorites',
-                  isSelected: activeTab == MainViewTab.notes && filterState.smartFilter == SmartFilter.favorites,
+                  isSelected:
+                      activeTab == MainViewTab.notes &&
+                      filterState.smartFilter == SmartFilter.favorites,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                    ref.read(noteFilterProvider.notifier).setFilter(
-                          const NoteFilterState(smartFilter: SmartFilter.favorites),
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.notes);
+                    ref
+                        .read(noteFilterProvider.notifier)
+                        .setFilter(
+                          const NoteFilterState(
+                            smartFilter: SmartFilter.favorites,
+                          ),
                         );
                   },
                 ),
@@ -451,12 +676,20 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   icon: Icons.archive_outlined,
                   activeIcon: Icons.archive_rounded,
                   label: 'Archive',
-                  isSelected: activeTab == MainViewTab.notes && filterState.smartFilter == SmartFilter.archived,
+                  isSelected:
+                      activeTab == MainViewTab.notes &&
+                      filterState.smartFilter == SmartFilter.archived,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                    ref.read(noteFilterProvider.notifier).setFilter(
-                          const NoteFilterState(smartFilter: SmartFilter.archived),
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.notes);
+                    ref
+                        .read(noteFilterProvider.notifier)
+                        .setFilter(
+                          const NoteFilterState(
+                            smartFilter: SmartFilter.archived,
+                          ),
                         );
                   },
                 ),
@@ -467,7 +700,9 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                   isSelected: activeTab == MainViewTab.trash,
                   isCollapsed: isCollapsed,
                   onTap: () {
-                    ref.read(activeTabProvider.notifier).setTab(MainViewTab.trash);
+                    ref
+                        .read(activeTabProvider.notifier)
+                        .setTab(MainViewTab.trash);
                   },
                 ),
 
@@ -477,10 +712,23 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                 foldersAsync.when(
                   data: (folders) {
                     // Identify groups: either explicitly marked isGroup or has children
-                    final groups = folders.where((f) => f.isGroup || (f.parentFolderId == null && folders.any((c) => c.parentFolderId == f.id))).toList();
+                    final groups = folders
+                        .where(
+                          (f) =>
+                              f.isGroup ||
+                              (f.parentFolderId == null &&
+                                  folders.any((c) => c.parentFolderId == f.id)),
+                        )
+                        .toList();
                     final groupIds = groups.map((g) => g.id).toSet();
                     // Identify standalone books (not a group, and parent is null)
-                    final standaloneBooks = folders.where((f) => !groupIds.contains(f.id) && f.parentFolderId == null).toList();
+                    final standaloneBooks = folders
+                        .where(
+                          (f) =>
+                              !groupIds.contains(f.id) &&
+                              f.parentFolderId == null,
+                        )
+                        .toList();
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,21 +736,29 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                         // SECTION 1: GROUP OF BOOKS
                         if (!isCollapsed) ...[
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.folder_copy_outlined, size: 14, color: theme.hintColor),
+                                    Icon(
+                                      Icons.folder_copy_outlined,
+                                      size: 14,
+                                      color: theme.hintColor,
+                                    ),
                                     const SizedBox(width: 6),
                                     Text(
                                       'GROUP OF BOOKS',
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: theme.hintColor,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.1,
-                                      ),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: theme.hintColor,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.1,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -511,38 +767,58 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                   tooltip: 'Add Book Group',
-                                  onPressed: () => _showNewBookGroupDialog(context),
+                                  onPressed: () =>
+                                      _showNewBookGroupDialog(context),
                                 ),
                               ],
                             ),
                           ),
                           if (groups.isEmpty)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
                               child: Text(
                                 'No book groups yet',
-                                style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.hintColor,
+                                ),
                               ),
                             )
                           else
                             ...groups.map((group) {
-                              final childBooks = folders.where((f) => f.parentFolderId == group.id).toList();
-                              final isExpanded = _expandedGroupIds.contains(group.id);
-                              final isGroupSelected = activeTab == MainViewTab.notes && filterState.bookGroupId == group.id;
+                              final childBooks = folders
+                                  .where((f) => f.parentFolderId == group.id)
+                                  .toList();
+                              final isExpanded = _expandedGroupIds.contains(
+                                group.id,
+                              );
+                              final isGroupSelected =
+                                  activeTab == MainViewTab.notes &&
+                                  filterState.bookGroupId == group.id;
 
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   // Group Header Item
                                   _NavItem(
-                                    icon: isExpanded ? Icons.folder_open_rounded : Icons.folder_rounded,
+                                    icon: isExpanded
+                                        ? Icons.folder_open_rounded
+                                        : Icons.folder_rounded,
                                     label: group.name,
                                     isSelected: isGroupSelected,
                                     isCollapsed: isCollapsed,
                                     onTap: () {
-                                      ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                                      ref.read(noteFilterProvider.notifier).setFilter(
-                                            NoteFilterState(bookGroupId: group.id),
+                                      ref
+                                          .read(activeTabProvider.notifier)
+                                          .setTab(MainViewTab.notes);
+                                      ref
+                                          .read(noteFilterProvider.notifier)
+                                          .setFilter(
+                                            NoteFilterState(
+                                              bookGroupId: group.id,
+                                            ),
                                           );
                                       if (!isExpanded) {
                                         _toggleGroupExpansion(group.id);
@@ -553,27 +829,43 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                       children: [
                                         // Child count badge
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: theme.dividerColor.withValues(alpha: 0.3),
-                                            borderRadius: BorderRadius.circular(10),
+                                            color: theme.dividerColor
+                                                .withValues(alpha: 0.3),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           child: Text(
                                             '${childBooks.length}',
-                                            style: TextStyle(fontSize: 11, color: theme.hintColor, fontWeight: FontWeight.bold),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: theme.hintColor,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                         IconButton(
                                           icon: Icon(
-                                            isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                                            isExpanded
+                                                ? Icons.expand_less_rounded
+                                                : Icons.expand_more_rounded,
                                             size: 18,
                                           ),
                                           padding: EdgeInsets.zero,
                                           constraints: const BoxConstraints(),
-                                          onPressed: () => _toggleGroupExpansion(group.id),
+                                          onPressed: () =>
+                                              _toggleGroupExpansion(group.id),
                                         ),
                                         PopupMenuButton<String>(
-                                          icon: const Icon(Icons.more_vert_rounded, size: 16),
+                                          icon: const Icon(
+                                            Icons.more_vert_rounded,
+                                            size: 16,
+                                          ),
                                           padding: EdgeInsets.zero,
                                           constraints: const BoxConstraints(),
                                           itemBuilder: (ctx) => [
@@ -581,7 +873,10 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                               value: 'add_book',
                                               child: Row(
                                                 children: [
-                                                  Icon(Icons.add_rounded, size: 16),
+                                                  Icon(
+                                                    Icons.add_rounded,
+                                                    size: 16,
+                                                  ),
                                                   SizedBox(width: 8),
                                                   Text('Add Book to Group'),
                                                 ],
@@ -591,7 +886,10 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                               value: 'rename',
                                               child: Row(
                                                 children: [
-                                                  Icon(Icons.edit_rounded, size: 16),
+                                                  Icon(
+                                                    Icons.edit_rounded,
+                                                    size: 16,
+                                                  ),
                                                   SizedBox(width: 8),
                                                   Text('Rename Group'),
                                                 ],
@@ -602,20 +900,43 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                               value: 'delete',
                                               child: Row(
                                                 children: [
-                                                  Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                                                  Icon(
+                                                    Icons
+                                                        .delete_outline_rounded,
+                                                    color: Colors.redAccent,
+                                                    size: 16,
+                                                  ),
                                                   SizedBox(width: 8),
-                                                  Text('Delete Group', style: TextStyle(color: Colors.redAccent)),
+                                                  Text(
+                                                    'Delete Group',
+                                                    style: TextStyle(
+                                                      color: Colors.redAccent,
+                                                    ),
+                                                  ),
                                                 ],
                                               ),
                                             ),
                                           ],
                                           onSelected: (val) {
                                             if (val == 'add_book') {
-                                              _showNewBookDialog(context, groupId: group.id, groupName: group.name);
+                                              _showNewBookDialog(
+                                                context,
+                                                groupId: group.id,
+                                                groupName: group.name,
+                                              );
                                             } else if (val == 'rename') {
-                                              _showRenameDialog(context, group, 'Group');
+                                              _showRenameDialog(
+                                                context,
+                                                group,
+                                                'Group',
+                                              );
                                             } else if (val == 'delete') {
-                                              _showDeleteDialog(context, group, 'Group', isGroup: true);
+                                              _showDeleteDialog(
+                                                context,
+                                                group,
+                                                'Group',
+                                                isGroup: true,
+                                              );
                                             }
                                           },
                                         ),
@@ -626,47 +947,94 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                   // Child Books inside group (when expanded)
                                   if (isExpanded)
                                     Padding(
-                                      padding: const EdgeInsets.only(left: 16.0),
+                                      padding: const EdgeInsets.only(
+                                        left: 16.0,
+                                      ),
                                       child: Column(
                                         children: [
                                           if (childBooks.isEmpty)
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 16,
+                                                    vertical: 4,
+                                                  ),
                                               child: Row(
                                                 children: [
                                                   Text(
                                                     'No books inside',
-                                                    style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                                                    style: theme
+                                                        .textTheme
+                                                        .bodySmall
+                                                        ?.copyWith(
+                                                          color:
+                                                              theme.hintColor,
+                                                        ),
                                                   ),
                                                   TextButton(
-                                                    onPressed: () => _showNewBookDialog(context, groupId: group.id, groupName: group.name),
-                                                    child: const Text('+ Add', style: TextStyle(fontSize: 12)),
+                                                    onPressed: () =>
+                                                        _showNewBookDialog(
+                                                          context,
+                                                          groupId: group.id,
+                                                          groupName: group.name,
+                                                        ),
+                                                    child: const Text(
+                                                      '+ Add',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
                                                   ),
                                                 ],
                                               ),
                                             )
                                           else
                                             ...childBooks.map((book) {
-                                              final isBookSelected = activeTab == MainViewTab.notes && filterState.folderId == book.id;
+                                              final isBookSelected =
+                                                  activeTab ==
+                                                      MainViewTab.notes &&
+                                                  filterState.folderId ==
+                                                      book.id;
                                               return _NavItem(
                                                 icon: Icons.menu_book_rounded,
                                                 label: book.name,
                                                 isSelected: isBookSelected,
                                                 isCollapsed: isCollapsed,
                                                 onTap: () {
-                                                  ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                                                  ref.read(noteFilterProvider.notifier).setFilter(
-                                                        NoteFilterState(folderId: book.id),
+                                                  ref
+                                                      .read(
+                                                        activeTabProvider
+                                                            .notifier,
+                                                      )
+                                                      .setTab(
+                                                        MainViewTab.notes,
+                                                      );
+                                                  ref
+                                                      .read(
+                                                        noteFilterProvider
+                                                            .notifier,
+                                                      )
+                                                      .setFilter(
+                                                        NoteFilterState(
+                                                          folderId: book.id,
+                                                        ),
                                                       );
                                                 },
                                                 trailing: PopupMenuButton<String>(
-                                                  icon: const Icon(Icons.more_horiz_rounded, size: 16),
+                                                  icon: const Icon(
+                                                    Icons.more_horiz_rounded,
+                                                    size: 16,
+                                                  ),
                                                   itemBuilder: (ctx) => [
                                                     const PopupMenuItem(
                                                       value: 'move',
                                                       child: Row(
                                                         children: [
-                                                          Icon(Icons.drive_file_move_outlined, size: 16),
+                                                          Icon(
+                                                            Icons
+                                                                .drive_file_move_outlined,
+                                                            size: 16,
+                                                          ),
                                                           SizedBox(width: 8),
                                                           Text('Move Book...'),
                                                         ],
@@ -676,7 +1044,10 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                                       value: 'rename',
                                                       child: Row(
                                                         children: [
-                                                          Icon(Icons.edit_rounded, size: 16),
+                                                          Icon(
+                                                            Icons.edit_rounded,
+                                                            size: 16,
+                                                          ),
                                                           SizedBox(width: 8),
                                                           Text('Rename Book'),
                                                         ],
@@ -686,20 +1057,46 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                                       value: 'delete',
                                                       child: Row(
                                                         children: [
-                                                          Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                                                          Icon(
+                                                            Icons
+                                                                .delete_outline_rounded,
+                                                            color: Colors
+                                                                .redAccent,
+                                                            size: 16,
+                                                          ),
                                                           SizedBox(width: 8),
-                                                          Text('Delete Book', style: TextStyle(color: Colors.redAccent)),
+                                                          Text(
+                                                            'Delete Book',
+                                                            style: TextStyle(
+                                                              color: Colors
+                                                                  .redAccent,
+                                                            ),
+                                                          ),
                                                         ],
                                                       ),
                                                     ),
                                                   ],
                                                   onSelected: (val) {
                                                     if (val == 'move') {
-                                                      _showMoveBookDialog(context, book, groups);
-                                                    } else if (val == 'rename') {
-                                                      _showRenameDialog(context, book, 'Book');
-                                                    } else if (val == 'delete') {
-                                                      _showDeleteDialog(context, book, 'Book');
+                                                      _showMoveBookDialog(
+                                                        context,
+                                                        book,
+                                                        groups,
+                                                      );
+                                                    } else if (val ==
+                                                        'rename') {
+                                                      _showRenameDialog(
+                                                        context,
+                                                        book,
+                                                        'Book',
+                                                      );
+                                                    } else if (val ==
+                                                        'delete') {
+                                                      _showDeleteDialog(
+                                                        context,
+                                                        book,
+                                                        'Book',
+                                                      );
                                                     }
                                                   },
                                                 ),
@@ -716,21 +1113,29 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
 
                           // SECTION 2: ONLY BOOKS (STANDALONE BOOKS)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.menu_book_outlined, size: 14, color: theme.hintColor),
+                                    Icon(
+                                      Icons.menu_book_outlined,
+                                      size: 14,
+                                      color: theme.hintColor,
+                                    ),
                                     const SizedBox(width: 6),
                                     Text(
                                       'ONLY BOOKS',
-                                      style: theme.textTheme.labelSmall?.copyWith(
-                                        color: theme.hintColor,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.1,
-                                      ),
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: theme.hintColor,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.1,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -739,41 +1144,61 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                   tooltip: 'Add Standalone Book',
-                                  onPressed: () => _showNewBookDialog(context, groupId: null),
+                                  onPressed: () => _showNewBookDialog(
+                                    context,
+                                    groupId: null,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           if (standaloneBooks.isEmpty)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
                               child: Text(
                                 'No standalone books yet',
-                                style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.hintColor,
+                                ),
                               ),
                             )
                           else
                             ...standaloneBooks.map((book) {
-                              final isSelected = activeTab == MainViewTab.notes && filterState.folderId == book.id;
+                              final isSelected =
+                                  activeTab == MainViewTab.notes &&
+                                  filterState.folderId == book.id;
                               return _NavItem(
                                 icon: Icons.menu_book_rounded,
                                 label: book.name,
                                 isSelected: isSelected,
                                 isCollapsed: isCollapsed,
                                 onTap: () {
-                                  ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                                  ref.read(noteFilterProvider.notifier).setFilter(
+                                  ref
+                                      .read(activeTabProvider.notifier)
+                                      .setTab(MainViewTab.notes);
+                                  ref
+                                      .read(noteFilterProvider.notifier)
+                                      .setFilter(
                                         NoteFilterState(folderId: book.id),
                                       );
                                 },
                                 trailing: PopupMenuButton<String>(
-                                  icon: const Icon(Icons.more_horiz_rounded, size: 16),
+                                  icon: const Icon(
+                                    Icons.more_horiz_rounded,
+                                    size: 16,
+                                  ),
                                   itemBuilder: (ctx) => [
                                     const PopupMenuItem(
                                       value: 'move',
                                       child: Row(
                                         children: [
-                                          Icon(Icons.drive_file_move_outlined, size: 16),
+                                          Icon(
+                                            Icons.drive_file_move_outlined,
+                                            size: 16,
+                                          ),
                                           SizedBox(width: 8),
                                           Text('Move to Group...'),
                                         ],
@@ -793,16 +1218,29 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                                       value: 'delete',
                                       child: Row(
                                         children: [
-                                          Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                                          Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Colors.redAccent,
+                                            size: 16,
+                                          ),
                                           SizedBox(width: 8),
-                                          Text('Delete Book', style: TextStyle(color: Colors.redAccent)),
+                                          Text(
+                                            'Delete Book',
+                                            style: TextStyle(
+                                              color: Colors.redAccent,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
                                   ],
                                   onSelected: (val) {
                                     if (val == 'move') {
-                                      _showMoveBookDialog(context, book, groups);
+                                      _showMoveBookDialog(
+                                        context,
+                                        book,
+                                        groups,
+                                      );
                                     } else if (val == 'rename') {
                                       _showRenameDialog(context, book, 'Book');
                                     } else if (val == 'delete') {
@@ -841,7 +1279,10 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                 // Tags Section
                 if (!isCollapsed) ...[
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -867,27 +1308,80 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                     data: (tags) {
                       if (tags.isEmpty) {
                         return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
                           child: Text(
                             'No tags yet',
-                            style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.hintColor,
+                            ),
                           ),
                         );
                       }
                       return Column(
                         children: tags.map((tag) {
-                          final isSelected = activeTab == MainViewTab.notes && filterState.tagId == tag.id;
+                          final isSelected =
+                              activeTab == MainViewTab.notes &&
+                              filterState.tagId == tag.id;
                           return _NavItem(
                             icon: Icons.tag_rounded,
                             label: tag.name,
                             isSelected: isSelected,
                             isCollapsed: isCollapsed,
                             onTap: () {
-                              ref.read(activeTabProvider.notifier).setTab(MainViewTab.notes);
-                              ref.read(noteFilterProvider.notifier).setFilter(
-                                    NoteFilterState(tagId: tag.id),
-                                  );
+                              ref
+                                  .read(activeTabProvider.notifier)
+                                  .setTab(MainViewTab.notes);
+                              ref
+                                  .read(noteFilterProvider.notifier)
+                                  .setFilter(NoteFilterState(tagId: tag.id));
                             },
+                            trailing: PopupMenuButton<String>(
+                              icon: const Icon(
+                                Icons.more_horiz_rounded,
+                                size: 16,
+                              ),
+                              itemBuilder: (ctx) => [
+                                const PopupMenuItem(
+                                  value: 'rename',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit_rounded, size: 16),
+                                      SizedBox(width: 8),
+                                      Text('Rename Tag'),
+                                    ],
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.delete_outline_rounded,
+                                        color: Colors.redAccent,
+                                        size: 16,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Delete Tag',
+                                        style: TextStyle(
+                                          color: Colors.redAccent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              onSelected: (val) {
+                                if (val == 'rename') {
+                                  _showRenameTagDialog(context, tag);
+                                } else if (val == 'delete') {
+                                  _showDeleteTagDialog(context, tag);
+                                }
+                              },
+                            ),
                           );
                         }).toList(),
                       );
@@ -915,18 +1409,23 @@ class _SidebarNavigationState extends ConsumerState<SidebarNavigation> {
                     isSelected: activeTab == MainViewTab.settings,
                     isCollapsed: isCollapsed,
                     onTap: () {
-                      ref.read(activeTabProvider.notifier).setTab(MainViewTab.settings);
+                      ref
+                          .read(activeTabProvider.notifier)
+                          .setTab(MainViewTab.settings);
                     },
                   ),
                 ),
                 if (!isCollapsed)
                   IconButton(
                     icon: Icon(
-                      theme.brightness == Brightness.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                      theme.brightness == Brightness.dark
+                          ? Icons.light_mode_rounded
+                          : Icons.dark_mode_rounded,
                       size: 20,
                     ),
                     tooltip: 'Toggle Theme',
-                    onPressed: () => ref.read(themeProvider.notifier).toggleTheme(),
+                    onPressed: () =>
+                        ref.read(themeProvider.notifier).toggleTheme(),
                   ),
               ],
             ),
@@ -970,7 +1469,9 @@ class _NavItem extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isSelected ? theme.primaryColor.withValues(alpha: 0.12) : Colors.transparent,
+              color: isSelected
+                  ? theme.primaryColor.withValues(alpha: 0.12)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -986,14 +1487,18 @@ class _NavItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Material(
-        color: isSelected ? theme.primaryColor.withValues(alpha: 0.12) : Colors.transparent,
+        color: isSelected
+            ? theme.primaryColor.withValues(alpha: 0.12)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: ListTile(
           dense: true,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           leading: Icon(
             isSelected ? (activeIcon ?? icon) : icon,
-            color: isSelected ? theme.primaryColor : theme.iconTheme.color?.withValues(alpha: 0.8),
+            color: isSelected
+                ? theme.primaryColor
+                : theme.iconTheme.color?.withValues(alpha: 0.8),
             size: 20,
           ),
           title: Text(

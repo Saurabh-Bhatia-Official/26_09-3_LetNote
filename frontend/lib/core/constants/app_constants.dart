@@ -95,7 +95,8 @@ extension NoteTypeExtension on NoteType {
     if (typeStr == null) return NoteType.standard;
     for (var type in NoteType.values) {
       if (type.name.toLowerCase() == typeStr.toLowerCase() ||
-          type.toString().split('.').last.toLowerCase() == typeStr.toLowerCase()) {
+          type.toString().split('.').last.toLowerCase() ==
+              typeStr.toLowerCase()) {
         return type;
       }
     }
@@ -104,15 +105,54 @@ extension NoteTypeExtension on NoteType {
 }
 
 class AppConstants {
-  static const String appName = 'LetNote';
-  static const String appTagline = 'Universal Offline-First Notes Management';
+  // Brand and deployment values can be supplied at build time, for example:
+  // flutter build web --dart-define=LETNOTE_APP_NAME="Acme Notes"
+  static const String appName = String.fromEnvironment(
+    'LETNOTE_APP_NAME',
+    defaultValue: 'LetNote',
+  );
+  static const String appTagline = String.fromEnvironment(
+    'LETNOTE_APP_TAGLINE',
+    defaultValue: 'A calmer space for your ideas',
+  );
+  static const String authHeadline = String.fromEnvironment(
+    'LETNOTE_AUTH_HEADLINE',
+    defaultValue: 'Your thoughts, in good hands.',
+  );
+  static const String authDescription = String.fromEnvironment(
+    'LETNOTE_AUTH_DESCRIPTION',
+    defaultValue:
+        'Bring your notes, plans and ideas together in one private workspace.',
+  );
+  static const String demoDisplayName = String.fromEnvironment(
+    'LETNOTE_DEMO_DISPLAY_NAME',
+    defaultValue: 'Guest',
+  );
+  static const String authOfflineFeature = String.fromEnvironment(
+    'LETNOTE_AUTH_OFFLINE_FEATURE',
+    defaultValue: 'Works completely offline',
+  );
+  static const String authPrivacyFeature = String.fromEnvironment(
+    'LETNOTE_AUTH_PRIVACY_FEATURE',
+    defaultValue: 'Private by design',
+  );
+  static const String authOverviewFeature = String.fromEnvironment(
+    'LETNOTE_AUTH_OVERVIEW_FEATURE',
+    defaultValue: 'A clearer overview',
+  );
+  static const String apiBaseUrl = String.fromEnvironment(
+    'LETNOTE_API_BASE_URL',
+    defaultValue: '',
+  );
   static const String appVersion = '1.0.0';
 
   // Brand Asset Paths
   static const String logoPath = 'assets/images/logo.png';
-  static const String logoTransparentPath = 'assets/images/logo_transparent.png';
+  static const String logoTransparentPath =
+      'assets/images/logo_transparent.png';
   static const String logoIconPath = 'assets/images/logo_icon.png';
-  static const String logoIconTransparentPath = 'assets/images/logo_icon_transparent.png';
+  static const String logoIconTransparentPath =
+      'assets/images/logo_icon_transparent.png';
   static const String appIconPath = 'assets/images/app_icon.png';
 
   // Limits and thresholds as per PRD Section 27 & 28
@@ -128,6 +168,7 @@ class AppConstants {
   static const String keyAppPinHash = 'letnote_app_pin_hash';
   static const String keyAppPinSalt = 'letnote_app_pin_salt';
   static const String keyAutoLockTimeout = 'letnote_autolock_timeout';
+  static const String keyPlanTier = 'letnote_plan_tier';
   static const String keySelectedThemeMode = 'letnote_theme_mode';
   static const String keySelectedAccentColor = 'letnote_accent_color';
   static const String keyTrashRetentionDays = 'letnote_trash_retention_days';

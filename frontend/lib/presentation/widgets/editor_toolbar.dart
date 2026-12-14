@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/markdown_format.dart';
+import '../../core/utils/markdown_highlight.dart';
+
+typedef InlineFormatCallback = bool Function(String marker);
+
 class EditorToolbar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onStateChanged;
@@ -15,6 +20,14 @@ class EditorToolbar extends StatelessWidget {
   final VoidCallback? onInsertBullet;
   final VoidCallback? onInsertNumbered;
   final VoidCallback? onInsertDivider;
+  final VoidCallback? onInsertTable;
+  final VoidCallback? onHighlightSelection;
+
+  /// Called for every inline formatting action (`**` bold, `*` italic,
+  /// `~~` strike, `==` highlight, `<u>` underline). In block mode it formats
+  /// the focused block and returns `true`; returning `false` (or leaving it
+  /// null) falls back to wrapping the selection in [controller].
+  final InlineFormatCallback? onInlineFormat;
 
   const EditorToolbar({
     super.key,
@@ -31,6 +44,9 @@ class EditorToolbar extends StatelessWidget {
     this.onInsertBullet,
     this.onInsertNumbered,
     this.onInsertDivider,
+    this.onInsertTable,
+    this.onHighlightSelection,
+    this.onInlineFormat,
   });
 
   void _wrapSelection(String prefix, [String? suffix]) {
@@ -47,7 +63,11 @@ class EditorToolbar extends StatelessWidget {
       );
     } else {
       final selectedText = selection.textInside(text);
-      final newText = text.replaceRange(selection.start, selection.end, '$prefix$selectedText$s');
+      final newText = text.replaceRange(
+        selection.start,
+        selection.end,
+        '$prefix$selectedText$s',
+      );
       controller.value = TextEditingValue(
         text: newText,
         selection: TextSelection(
@@ -56,6 +76,16 @@ class EditorToolbar extends StatelessWidget {
         ),
       );
     }
+    onStateChanged();
+  }
+
+  /// Applies an inline marker to the active block (block mode) or to the
+  /// markdown text field (markdown mode).
+  void _formatInline(String marker) {
+    if (isBlockMode && onInlineFormat != null && onInlineFormat!(marker)) {
+      return;
+    }
+    applyInlineMarkdown(controller, marker);
     onStateChanged();
   }
 
@@ -93,19 +123,18 @@ class EditorToolbar extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: 46,
       decoration: BoxDecoration(
         color: theme.cardColor,
         border: Border(bottom: BorderSide(color: theme.dividerColor)),
       ),
       child: ListView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         children: [
-          // Mode indicator chip
+          // Block / Markdown mode switch
           if (onToggleBlockMode != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            Center(
               child: ActionChip(
                 avatar: Icon(
                   isBlockMode ? Icons.view_agenda_rounded : Icons.code_rounded,
@@ -121,8 +150,11 @@ class EditorToolbar extends StatelessWidget {
                   ),
                 ),
                 visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 padding: EdgeInsets.zero,
-                tooltip: isBlockMode ? 'Switch to Raw Markdown' : 'Switch to Block Editor',
+                tooltip: isBlockMode
+                    ? 'Switch to Raw Markdown'
+                    : 'Switch to Block Editor',
                 onPressed: onToggleBlockMode,
               ),
             ),
@@ -165,21 +197,39 @@ class EditorToolbar extends StatelessWidget {
           ),
           _buildDivider(theme),
 
-          // Text styling
+          // Inline text formatting — works on selected text in both modes.
           _ToolbarButton(
             tooltip: 'Bold (Ctrl+B)',
             icon: Icons.format_bold_rounded,
-            onPressed: () => _wrapSelection('**'),
+            onPressed: () => _formatInline('**'),
           ),
           _ToolbarButton(
             tooltip: 'Italic (Ctrl+I)',
             icon: Icons.format_italic_rounded,
-            onPressed: () => _wrapSelection('*'),
+            onPressed: () => _formatInline('*'),
+          ),
+          _ToolbarButton(
+            tooltip: 'Underline (Ctrl+U)',
+            icon: Icons.format_underline_rounded,
+            onPressed: () => _formatInline('<u>'),
           ),
           _ToolbarButton(
             tooltip: 'Strikethrough',
             icon: Icons.format_strikethrough_rounded,
-            onPressed: () => _wrapSelection('~~'),
+            onPressed: () => _formatInline('~~'),
+          ),
+          _ToolbarButton(
+            tooltip: 'Highlight selected text',
+            icon: Icons.highlight_rounded,
+            onPressed: () {
+              if (isBlockMode &&
+                  onHighlightSelection != null) {
+                onHighlightSelection!();
+              } else {
+                applyMarkdownHighlight(controller);
+                onStateChanged();
+              }
+            },
           ),
           _buildDivider(theme),
 
@@ -236,6 +286,20 @@ class EditorToolbar extends StatelessWidget {
             },
           ),
 
+          _ToolbarButton(
+            tooltip: 'Insert table',
+            icon: Icons.table_chart_outlined,
+            onPressed: () {
+              if (isBlockMode && onInsertTable != null) {
+                onInsertTable!();
+              } else {
+                _insertSnippet(
+                  '\n| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n',
+                );
+              }
+            },
+          ),
+
           // Blockquote
           _ToolbarButton(
             tooltip: 'Blockquote',
@@ -275,10 +339,13 @@ class EditorToolbar extends StatelessWidget {
           IconButton(
             tooltip: isPreviewMode ? 'Switch to Edit' : 'Preview Note',
             icon: Icon(
-              isPreviewMode ? Icons.edit_note_rounded : Icons.visibility_outlined,
+              isPreviewMode
+                  ? Icons.edit_note_rounded
+                  : Icons.visibility_outlined,
               color: isPreviewMode ? theme.primaryColor : null,
               size: 20,
             ),
+            visualDensity: VisualDensity.compact,
             onPressed: onTogglePreview,
           ),
         ],
@@ -289,8 +356,8 @@ class EditorToolbar extends StatelessWidget {
   Widget _buildDivider(ThemeData theme) {
     return Container(
       width: 1,
-      height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      height: 22,
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       color: theme.dividerColor,
     );
   }
@@ -315,6 +382,8 @@ class _ToolbarButton extends StatelessWidget {
         icon: Icon(icon, size: 19),
         onPressed: onPressed,
         visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+        padding: const EdgeInsets.all(6),
       ),
     );
   }

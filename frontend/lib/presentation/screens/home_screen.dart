@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../auth/auth_provider.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/network/automatic_sync_service.dart';
 import '../providers/notes_provider.dart';
 import '../widgets/sidebar_navigation.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -9,6 +13,7 @@ import 'editor/note_editor_screen.dart';
 import 'search/search_screen.dart';
 import 'trash/trash_screen.dart';
 import 'settings/settings_screen.dart';
+import 'productivity/productivity_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -17,8 +22,52 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   bool _isSidebarCollapsed = false;
+  Timer? _syncTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncIfConfigured());
+    _syncTimer = Timer.periodic(
+      const Duration(seconds: 45),
+      (_) => _syncIfConfigured(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _syncTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncIfConfigured();
+  }
+
+  Future<void> _syncIfConfigured() async {
+    if (!mounted) return;
+    final session = ref.read(authProvider).asData?.value;
+    if (session == null || session.isDemo || session.apiAccessToken == null) {
+      return;
+    }
+    await AutomaticSyncService.sync(session);
+    if (!mounted) return;
+    // A silent token refresh during sync rotates the refresh token; persist it
+    // so the next launch can renew the access token without re-entering a
+    // password.
+    final persisted = await ref
+        .read(localAuthServiceProvider)
+        .persistRefreshedTokens(session);
+    if (persisted != null && mounted) {
+      ref.read(authProvider.notifier).replaceSession(persisted);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +84,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 1. Sidebar Navigation
             SidebarNavigation(
               isCollapsed: _isSidebarCollapsed,
-              onToggleCollapse: () => setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
+              onToggleCollapse: () =>
+                  setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
             ),
 
             // 2. Center Content Area / Notes List
             if (activeTab == MainViewTab.notes) ...[
-              const SizedBox(
-                width: 330,
-                child: NotesListView(),
-              ),
+              const SizedBox(width: 330, child: NotesListView()),
               const VerticalDivider(width: 1),
               // 3. Right Editor pane
               Expanded(
@@ -53,6 +100,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ] else if (activeTab == MainViewTab.dashboard) ...[
               const Expanded(child: DashboardScreen()),
+            ] else if (activeTab == MainViewTab.productivity) ...[
+              const Expanded(child: ProductivityScreen()),
             ] else if (activeTab == MainViewTab.search) ...[
               const Expanded(child: SearchScreen()),
             ] else if (activeTab == MainViewTab.trash) ...[
@@ -70,10 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return Scaffold(
         body: Row(
           children: [
-            SidebarNavigation(
-              isCollapsed: true,
-              onToggleCollapse: () {},
-            ),
+            SidebarNavigation(isCollapsed: true, onToggleCollapse: () {}),
             Expanded(
               child: _buildCurrentTabScreen(activeTab, activeNote, theme),
             ),
@@ -102,6 +148,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             label: 'Dashboard',
           ),
           NavigationDestination(
+            icon: Icon(Icons.task_alt_rounded),
+            label: 'Productivity',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.search_rounded),
             label: 'Search',
           ),
@@ -115,10 +165,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCurrentTabScreen(MainViewTab tab, dynamic activeNote, ThemeData theme) {
+  Widget _buildCurrentTabScreen(
+    MainViewTab tab,
+    dynamic activeNote,
+    ThemeData theme,
+  ) {
     switch (tab) {
       case MainViewTab.dashboard:
         return const DashboardScreen();
+      case MainViewTab.productivity:
+        return const ProductivityScreen();
       case MainViewTab.search:
         return const SearchScreen();
       case MainViewTab.trash:
@@ -139,10 +195,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Widget _buildMobileTabScreen(MainViewTab tab, dynamic activeNote, ThemeData theme) {
+  Widget _buildMobileTabScreen(
+    MainViewTab tab,
+    dynamic activeNote,
+    ThemeData theme,
+  ) {
     switch (tab) {
       case MainViewTab.dashboard:
         return const DashboardScreen();
+      case MainViewTab.productivity:
+        return const ProductivityScreen();
       case MainViewTab.search:
         return const SearchScreen();
       case MainViewTab.trash:
@@ -161,7 +223,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               appBar: AppBar(
                 leading: IconButton(
                   icon: const Icon(Icons.arrow_back_rounded),
-                  onPressed: () => ref.read(activeNoteIdProvider.notifier).select(null),
+                  onPressed: () =>
+                      ref.read(activeNoteIdProvider.notifier).select(null),
                 ),
               ),
               body: NoteEditorScreen(note: activeNote),
@@ -179,10 +242,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return 0;
       case MainViewTab.dashboard:
         return 1;
-      case MainViewTab.search:
+      case MainViewTab.productivity:
         return 2;
-      case MainViewTab.settings:
+      case MainViewTab.search:
         return 3;
+      case MainViewTab.settings:
+        return 4;
     }
   }
 
@@ -193,8 +258,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 1:
         return MainViewTab.dashboard;
       case 2:
-        return MainViewTab.search;
+        return MainViewTab.productivity;
       case 3:
+        return MainViewTab.search;
+      case 4:
         return MainViewTab.settings;
       default:
         return MainViewTab.notes;
@@ -228,7 +295,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: 20),
           Text(
             'Select a note to view or edit',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
           Text(

@@ -14,13 +14,16 @@ class NoteRepositoryImpl implements NoteRepository {
   final Uuid _uuid = const Uuid();
 
   NoteRepositoryImpl({DatabaseHelper? dbHelper})
-      : databaseHelper = dbHelper ?? DatabaseHelper.instance;
+    : databaseHelper = dbHelper ?? DatabaseHelper.instance;
 
   @override
   Future<List<Note>> getNotes({
     String? folderId,
+    List<String>? folderIds,
+    String? workspaceId,
     String? tagId,
     bool includeArchived = false,
+    bool archivedOnly = false,
     bool includeTrash = false,
     bool pinnedOnly = false,
     bool favoritesOnly = false,
@@ -38,19 +41,31 @@ class NoteRepositoryImpl implements NoteRepository {
       whereClauses.add('n.deleted_at IS NULL');
 
       // Archive condition
-      if (!includeArchived) {
+      if (archivedOnly) {
+        whereClauses.add('n.is_archived = 1');
+      } else if (!includeArchived) {
         whereClauses.add('n.is_archived = 0');
       }
     }
 
     // Folder condition
-    if (folderId != null) {
+    if (folderIds != null) {
+      if (folderIds.isEmpty) return [];
+      final placeholders = List.filled(folderIds.length, '?').join(',');
+      whereClauses.add('n.folder_id IN ($placeholders)');
+      whereArgs.addAll(folderIds);
+    } else if (folderId != null) {
       if (folderId.isEmpty) {
         whereClauses.add('n.folder_id IS NULL');
       } else {
         whereClauses.add('n.folder_id = ?');
         whereArgs.add(folderId);
       }
+    }
+
+    if (workspaceId != null) {
+      whereClauses.add('n.workspace_id = ?');
+      whereArgs.add(workspaceId);
     }
 
     // Pin condition
@@ -71,7 +86,8 @@ class NoteRepositoryImpl implements NoteRepository {
 
     String query;
     if (tagId != null) {
-      query = '''
+      query =
+          '''
         SELECT DISTINCT n.* FROM notes n
         INNER JOIN note_tags nt ON n.id = nt.note_id
         WHERE nt.tag_id = ?
@@ -80,7 +96,8 @@ class NoteRepositoryImpl implements NoteRepository {
       ''';
       whereArgs.insert(0, tagId);
     } else {
-      query = '''
+      query =
+          '''
         SELECT n.* FROM notes n
         ${whereClauses.isNotEmpty ? 'WHERE ${whereClauses.join(' AND ')}' : ''}
         ORDER BY n.is_pinned DESC, n.updated_at DESC
@@ -128,10 +145,7 @@ class NoteRepositoryImpl implements NoteRepository {
       // Update tags
       await txn.delete('note_tags', where: 'note_id = ?', whereArgs: [note.id]);
       for (final tagId in note.tagIds) {
-        await txn.insert('note_tags', {
-          'note_id': note.id,
-          'tag_id': tagId,
-        });
+        await txn.insert('note_tags', {'note_id': note.id, 'tag_id': tagId});
       }
 
       // Update FTS table
@@ -155,10 +169,7 @@ class NoteRepositoryImpl implements NoteRepository {
       // Update tags
       await txn.delete('note_tags', where: 'note_id = ?', whereArgs: [note.id]);
       for (final tagId in note.tagIds) {
-        await txn.insert('note_tags', {
-          'note_id': note.id,
-          'tag_id': tagId,
-        });
+        await txn.insert('note_tags', {'note_id': note.id, 'tag_id': tagId});
       }
 
       // Update FTS table
@@ -185,10 +196,7 @@ class NoteRepositoryImpl implements NoteRepository {
     final db = await databaseHelper.database;
     await db.update(
       'notes',
-      {
-        'deleted_at': null,
-        'updated_at': DateTime.now().toIso8601String(),
-      },
+      {'deleted_at': null, 'updated_at': DateTime.now().toIso8601String()},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -228,6 +236,7 @@ class NoteRepositoryImpl implements NoteRepository {
   Future<List<Note>> searchNotesFTS(
     String query, {
     String? folderId,
+    List<String>? folderIds,
     String? tagId,
     NoteType? noteType,
     bool includeArchived = false,
@@ -235,6 +244,7 @@ class NoteRepositoryImpl implements NoteRepository {
     if (query.trim().isEmpty) {
       return getNotes(
         folderId: folderId,
+        folderIds: folderIds,
         tagId: tagId,
         noteType: noteType,
         includeArchived: includeArchived,
@@ -242,7 +252,12 @@ class NoteRepositoryImpl implements NoteRepository {
     }
 
     final db = await databaseHelper.database;
-    final sanitized = query.trim().replaceAll('"', '""');
+    final terms = query
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((term) => term.isNotEmpty)
+        .map((term) => '"${term.replaceAll('"', '""')}"*')
+        .join(' AND ');
     List<String> matchedNoteIds = [];
 
     // 1. Try SQLite FTS5 query first
@@ -252,21 +267,27 @@ class NoteRepositoryImpl implements NoteRepository {
         WHERE notes_fts MATCH ?
       ''';
       // Search with prefix wildcards
-      final results = await db.rawQuery(ftsQuery, ['"$sanitized"*']);
+      final results = await db.rawQuery(ftsQuery, [terms]);
       matchedNoteIds = results.map((e) => e['note_id'] as String).toList();
     } catch (_) {
-      // Fallback to standard LIKE if FTS query syntax error
-      final likePattern = '%$query%';
-      final likeResults = await db.rawQuery(
-        'SELECT id FROM notes WHERE title LIKE ? OR body_delta LIKE ?',
-        [likePattern, likePattern],
-      );
-      matchedNoteIds = likeResults.map((e) => e['id'] as String).toList();
+      // The SQL fallback below handles unavailable FTS5 and special input.
+      matchedNoteIds = [];
     }
 
-    if (matchedNoteIds.isEmpty) {
-      return [];
-    }
+    // Include notes saved before the FTS index was populated and matches from
+    // tags even when an older database has an incomplete FTS index.
+    final likePattern = '%${query.trim()}%';
+    final fallback = await db.rawQuery(
+      '''SELECT DISTINCT n.id FROM notes n
+         LEFT JOIN note_tags nt ON nt.note_id = n.id
+         LEFT JOIN tags t ON t.id = nt.tag_id
+         WHERE n.is_locked = 0 AND n.deleted_at IS NULL
+           AND (n.title LIKE ? OR n.body_delta LIKE ? OR t.name LIKE ?)''',
+      [likePattern, likePattern, likePattern],
+    );
+    matchedNoteIds.addAll(fallback.map((row) => row['id'] as String));
+    matchedNoteIds = matchedNoteIds.toSet().toList();
+    if (matchedNoteIds.isEmpty) return [];
 
     // 2. Fetch full notes with user constraints (excluding Trash and locked notes)
     final placeholders = List.filled(matchedNoteIds.length, '?').join(',');
@@ -281,7 +302,12 @@ class NoteRepositoryImpl implements NoteRepository {
       whereClauses.add('n.is_archived = 0');
     }
 
-    if (folderId != null) {
+    if (folderIds != null) {
+      if (folderIds.isEmpty) return [];
+      final folderPlaceholders = List.filled(folderIds.length, '?').join(',');
+      whereClauses.add('n.folder_id IN ($folderPlaceholders)');
+      whereArgs.addAll(folderIds);
+    } else if (folderId != null) {
       if (folderId.isEmpty) {
         whereClauses.add('n.folder_id IS NULL');
       } else {
@@ -297,7 +323,8 @@ class NoteRepositoryImpl implements NoteRepository {
 
     String sql;
     if (tagId != null) {
-      sql = '''
+      sql =
+          '''
         SELECT DISTINCT n.* FROM notes n
         INNER JOIN note_tags nt ON n.id = nt.note_id
         WHERE nt.tag_id = ? AND ${whereClauses.join(' AND ')}
@@ -305,7 +332,8 @@ class NoteRepositoryImpl implements NoteRepository {
       ''';
       whereArgs.insert(0, tagId);
     } else {
-      sql = '''
+      sql =
+          '''
         SELECT n.* FROM notes n
         WHERE ${whereClauses.join(' AND ')}
         ORDER BY n.updated_at DESC
@@ -365,7 +393,11 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<void> createVersionSnapshot(String noteId, String title, String bodyDelta) async {
+  Future<void> createVersionSnapshot(
+    String noteId,
+    String title,
+    String bodyDelta,
+  ) async {
     final db = await databaseHelper.database;
     final version = NoteVersionModel(
       id: _uuid.v4(),
@@ -434,7 +466,10 @@ class NoteRepositoryImpl implements NoteRepository {
     return Sqflite.firstIntValue(res) ?? 0;
   }
 
-  Future<List<String>> _getTagsForNote(DatabaseExecutor db, String noteId) async {
+  Future<List<String>> _getTagsForNote(
+    DatabaseExecutor db,
+    String noteId,
+  ) async {
     final rows = await db.query(
       'note_tags',
       columns: ['tag_id'],
@@ -452,11 +487,17 @@ class NoteRepositoryImpl implements NoteRepository {
       if (note.isLocked || note.isDeleted) return;
 
       final plainBody = TextUtils.stripMarkdown(note.bodyDelta);
+      final tagRows = await txn.rawQuery(
+        '''SELECT t.name FROM tags t
+           INNER JOIN note_tags nt ON nt.tag_id = t.id
+           WHERE nt.note_id = ? ORDER BY t.name COLLATE NOCASE''',
+        [note.id],
+      );
       await txn.insert('notes_fts', {
         'note_id': note.id,
         'title': note.title,
         'plain_text_body': plainBody,
-        'tag_names': '',
+        'tag_names': tagRows.map((row) => row['name']).join(' '),
         'ocr_text': '',
       });
     } catch (_) {}

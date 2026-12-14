@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../domain/entities/note.dart';
+import 'folders_provider.dart';
 import 'notes_provider.dart';
 
 class SearchState {
@@ -56,7 +57,9 @@ class SearchNotifier extends Notifier<SearchState> {
 
     final updated = [
       clean,
-      ...state.recentSearches.where((s) => s.toLowerCase() != clean.toLowerCase()),
+      ...state.recentSearches.where(
+        (s) => s.toLowerCase() != clean.toLowerCase(),
+      ),
     ].take(10).toList();
 
     state = state.copyWith(recentSearches: updated);
@@ -93,9 +96,15 @@ class SearchNotifier extends Notifier<SearchState> {
   void toggleIncludeArchived(bool val) {
     state = state.copyWith(includeArchived: val);
   }
+
+  void resetSearch() {
+    state = SearchState(recentSearches: state.recentSearches);
+  }
 }
 
-final searchStateProvider = NotifierProvider<SearchNotifier, SearchState>(SearchNotifier.new);
+final searchStateProvider = NotifierProvider<SearchNotifier, SearchState>(
+  SearchNotifier.new,
+);
 
 final searchResultsProvider = FutureProvider<List<Note>>((ref) async {
   final searchState = ref.watch(searchStateProvider);
@@ -105,9 +114,30 @@ final searchResultsProvider = FutureProvider<List<Note>>((ref) async {
     return [];
   }
 
+  List<String>? folderIds;
+  final selectedFolderId = searchState.folderId;
+  if (selectedFolderId != null && selectedFolderId.isNotEmpty) {
+    final folders = await ref.read(foldersNotifierProvider.future);
+    final selectedFolder = folders
+        .where((folder) => folder.id == selectedFolderId)
+        .firstOrNull;
+    final hasChildren = folders.any(
+      (folder) => folder.parentFolderId == selectedFolderId,
+    );
+    if (selectedFolder?.isGroup == true || hasChildren) {
+      folderIds = [
+        selectedFolderId,
+        ...folders
+            .where((folder) => folder.parentFolderId == selectedFolderId)
+            .map((folder) => folder.id),
+      ];
+    }
+  }
+
   return await repo.searchNotesFTS(
     searchState.query,
-    folderId: searchState.folderId,
+    folderId: folderIds == null ? searchState.folderId : null,
+    folderIds: folderIds,
     tagId: searchState.tagId,
     noteType: searchState.noteType,
     includeArchived: searchState.includeArchived,

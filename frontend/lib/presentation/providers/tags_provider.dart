@@ -26,6 +26,15 @@ class TagsNotifier extends AsyncNotifier<List<Tag>> {
     await repo.deleteTag(id);
     ref.invalidateSelf();
   }
+
+  Future<void> renameTag(String id, String newName) async {
+    final repo = ref.read(tagRepositoryProvider);
+    final existing = await repo.getTagById(id);
+    if (existing != null) {
+      await repo.updateTag(existing.copyWith(name: newName.trim()));
+      ref.invalidateSelf();
+    }
+  }
 }
 
 final tagsNotifierProvider = AsyncNotifierProvider<TagsNotifier, List<Tag>>(TagsNotifier.new);

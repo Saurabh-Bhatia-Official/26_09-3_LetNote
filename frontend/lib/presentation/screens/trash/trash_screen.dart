@@ -17,7 +17,10 @@ class TrashScreen extends ConsumerWidget {
           'All notes currently in Trash will be permanently deleted. This action is irreversible.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
@@ -43,14 +46,19 @@ class TrashScreen extends ConsumerWidget {
           'Are you sure you want to permanently delete "${note.title.isNotEmpty ? note.title : 'Untitled'}"? This cannot be undone.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
-              ref.read(notesNotifierProvider.notifier).permanentlyDelete(note.id);
+              ref
+                  .read(notesNotifierProvider.notifier)
+                  .permanentlyDelete(note.id);
               Navigator.of(ctx).pop();
             },
             child: const Text('Delete Permanently'),
@@ -72,8 +80,14 @@ class TrashScreen extends ConsumerWidget {
         actions: [
           TextButton.icon(
             onPressed: () => _confirmEmptyTrash(context, ref),
-            icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent),
-            label: const Text('Empty Trash', style: TextStyle(color: Colors.redAccent)),
+            icon: const Icon(
+              Icons.delete_forever_rounded,
+              color: Colors.redAccent,
+            ),
+            label: const Text(
+              'Empty Trash',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -91,16 +105,24 @@ class TrashScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.delete_outline_rounded, size: 54, color: theme.hintColor),
+                  Icon(
+                    Icons.delete_outline_rounded,
+                    size: 54,
+                    color: theme.hintColor,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Trash is Empty',
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Deleted notes stay here for recovery before permanent cleanup.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.hintColor,
+                    ),
                   ),
                 ],
               ),
@@ -110,16 +132,25 @@ class TrashScreen extends ConsumerWidget {
           return Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 color: theme.cardColor,
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: Colors.amberAccent),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: Colors.amberAccent,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Items in Trash will be kept according to your retention policy (default 30 days) before auto-cleanup.',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.hintColor,
+                        ),
                       ),
                     ),
                   ],
@@ -135,13 +166,31 @@ class TrashScreen extends ConsumerWidget {
                     final note = trashNotes[i];
                     return Card(
                       child: ListTile(
-                        leading: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                        leading: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: Colors.redAccent,
+                        ),
                         title: Text(
                           note.title.isNotEmpty ? note.title : 'Untitled Note',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle: Text(
-                          'Deleted: ${DateFormatter.formatRelative(note.deletedAt)} • ${TextUtils.stripMarkdown(note.bodyDelta)}',
+                        subtitle: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text:
+                                    'Deleted: ${DateFormatter.formatRelative(note.deletedAt)} • ',
+                              ),
+                              TextUtils.markdownPreviewSpan(
+                                note.bodyDelta,
+                                style: theme.textTheme.bodyMedium,
+                                highlightBackground:
+                                    theme.colorScheme.secondaryContainer,
+                                highlightForeground:
+                                    theme.colorScheme.onSecondaryContainer,
+                              ),
+                            ],
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -150,21 +199,35 @@ class TrashScreen extends ConsumerWidget {
                           children: [
                             TextButton.icon(
                               onPressed: () async {
-                                await ref.read(notesNotifierProvider.notifier).restore(note.id);
+                                await ref
+                                    .read(notesNotifierProvider.notifier)
+                                    .restore(note.id);
                                 (ctx as Element).markNeedsBuild();
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Note restored to active notes.')),
+                                    const SnackBar(
+                                      content: Text(
+                                        'Note restored to active notes.',
+                                      ),
+                                    ),
                                   );
                                 }
                               },
-                              icon: const Icon(Icons.restore_from_trash_rounded, size: 16),
+                              icon: const Icon(
+                                Icons.restore_from_trash_rounded,
+                                size: 16,
+                              ),
                               label: const Text('Restore'),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent, size: 18),
+                              icon: const Icon(
+                                Icons.delete_forever_rounded,
+                                color: Colors.redAccent,
+                                size: 18,
+                              ),
                               tooltip: 'Delete Permanently',
-                              onPressed: () => _confirmPermanentDelete(context, ref, note),
+                              onPressed: () =>
+                                  _confirmPermanentDelete(context, ref, note),
                             ),
                           ],
                         ),
